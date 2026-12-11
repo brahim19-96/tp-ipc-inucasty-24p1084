@@ -18,7 +18,7 @@ if '## Correspondance des questions' not in text:
     text+='\nLa note de conception de deux pages est dans `document/note_conception.pdf`, avec sa source LaTeX commentée. Les graphiques de débit, médiane et p99 sont calculés depuis le CSV par `outils/graphiques.py` (dépendance Python : reportlab). Les PDF vectoriels fournis suffisent pour recompiler le rapport.\n'
     readme.write_text(text,encoding='utf-8')
 
-files=[root/n for n in ['README.md','Makefile','test.py','.gitignore']]
+files=[root/n for n in ['README.md','Makefile','test.py','.gitignore','.gitattributes']]
 files+=list((root/'codes').rglob('*.c'))+list((root/'codes').rglob('*.h'))
 files+=list((root/'captures').glob('*.png'))
 files+=[p for p in (root/'document').rglob('*') if p.is_file() and p.suffix in ['.tex','.pdf','.json']]
