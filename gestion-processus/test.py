@@ -10,10 +10,10 @@ import time
 ROOT=Path(__file__).resolve().parent
 os.chdir(ROOT)
 OUT=ROOT/'resultats/tests';OUT.mkdir(parents=True,exist_ok=True)
-PARENT='codes/code_exercice_06_parent.sh'
-TRAP='codes/code_exercice_08_superviseur.sh'
-MINI='codes/code_exercice_10_superviseur_projet.sh'
-GUARD='codes/identite_processus.py'
+PARENT='codes/parent.sh'
+TRAP='codes/superviseur.sh'
+MINI='codes/surveillance.sh'
+GUARD='codes/verifier_processus.py'
 
 def wait_event(path,action,timeout=15,count=1):
     end=time.monotonic()+timeout

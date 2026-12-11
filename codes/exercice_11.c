@@ -2,9 +2,9 @@
  * Adama Abanda Brahim Arthur - Matricule 24p1084.
  * Les questions théoriques sont traitées dans document/rapport.tex.
  * Le tableau de correspondance du README donne les commandes par question.
- * Ce fichier conserve les commentaires français de l'implémentation testée.
+ * Les commentaires précisent les étapes importantes du programme.
  */
-#include "common.h"
+#include "fonctions.h"
 static pthread_mutex_t forks[5];
 static pthread_barrier_t ready;
 static sem_t seats;

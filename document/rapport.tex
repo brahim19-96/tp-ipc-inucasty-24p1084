@@ -39,184 +39,185 @@
 {\Large\bfseries Adama Abanda Brahim Arthur\par}
 \vspace{4mm}{\large Matricule : 24p1084\par}
 \vfill
-Rapport, code C commenté et preuves d'exécution sous Parrot OS\\
+Compte rendu réalisé sous Parrot OS\\
 Version de remise : décembre 2026
 \end{titlepage}
 \tableofcontents
 \clearpage
 % Méthodologie : distinguer les résultats observés des garanties du programme.
-\section*{Méthode et reproduction}
-\addcontentsline{toc}{section}{Méthode et reproduction}
-Les quinze exercices de la fiche sont implémentés en C. Le dépôt contient un
-fichier nommé par exercice et par questions, les sources communes, un Makefile
-et les essais. Les exercices 4, 6 et 8 partagent le même moteur expérimental :
-chaque fichier est identifié séparément pour faciliter la correction.
+\section*{Introduction}\addcontentsline{toc}{section}{Introduction}
+J’ai réalisé ce TP sous Parrot Security 7.4, dans le terminal Konsole,
+avec mon compte \texttt{adamaabanda}. Mon objectif était de comprendre
+comment les processus et les threads échangent des données, puis comment
+éviter les courses et les blocages lors de ces échanges.
 
-Les captures sont des images de l'affichage réel de la machine virtuelle
-Parrot OS. Les commandes ont été exécutées dans un vrai Bash interactif ouvert
-dans Konsole, avec l'invite habituelle \texttt{adamaabanda@parrot} inchangée.
-Le nom complet est affiché par une commande ; la lecture de
-\path{/etc/os-release} identifie \texttt{Parrot Security 7.4} dans chaque capture.
-La fenêtre du terminal et le bureau Linux restent visibles. Le lanceur transmet
-les commandes au shell et laisse celui-ci afficher son invite et ses résultats.
-Les codes 124 des essais de blocage sont attendus.
-La date visible dans les captures est celle de l'horloge de la VM ; elle ne
-constitue pas une mesure du délai de remise.
+J’ai organisé mes programmes par exercice, avec des noms simples :
+\texttt{exercice\_01.c} à \texttt{exercice\_15.c}. Les fonctions communes
+sont dans \path{codes/commun/fonctions.h}. Pour les exercices 4, 6 et 8,
+j’ai repris le même exemple de compteur afin de comparer les méthodes.
 
-\textbf{Compilation :} \texttt{make -B -j2}. Les options activent C11,
-les avertissements stricts et \texttt{-Werror}. \textbf{Validation :}
-\texttt{python3 test.py}. Les résultats détaillés figurent dans
-\path{resultats/essais.txt} et \path{resultats/mesures.csv}.
+J’ai compilé avec \texttt{make -B -j2}, puis exécuté les essais avec
+\texttt{python3 test.py}. Les options de compilation activent C11 et
+les avertissements stricts. J’ai conservé les résultats dans
+\path{resultats/essais.txt} et les mesures dans \path{resultats/mesures.csv}.
+Les captures présentent mes commandes et leurs résultats dans Parrot.
+Le code 124 de timeout est attendu dans les essais volontairement bloquants.
 
-\textbf{Dépôt de code :} \url{https://github.com/brahim19-96/tp-ipc-inucasty-24p1084}.
-Les chemins indiqués dans chaque exercice identifient les réponses codées.
-Les commentaires techniques du rapport sont visibles ; les commentaires
-de fabrication du document sont conservés dans la source \texttt{rapport.tex}.
+J’ai déposé les sources commentées à l’adresse suivante :
+\par\url{https://github.com/brahim19-96/tp-ipc-inucasty-24p1084}.
+Les dates visibles dans le terminal suivent l’horloge de la VM ; elles
+peuvent donc différer de la date de rédaction de ce compte rendu.
+J’ai simplifié les noms des fichiers après les essais. Certaines captures
+gardent donc les anciens noms ; les chemins indiqués dans ce rapport et
+dans le dépôt correspondent à la version remise.
 \preuve{00}{Compilation réelle des programmes dans Parrot OS.}
 
 % Exercice 01 : analyse, correspondance et preuve authentique.
 \clearpage\section{Processus : fork, wait et zombie}
-\textbf{Réponse aux questions 1 à 4.} fork crée un processus fils dont la mémoire privée commence comme une copie de celle du père. Le retour vaut zéro dans le fils, le PID du fils dans le père et -1 en cas d’échec. getpid et getppid identifient la filiation. Le fils utilise \_\allowbreak{}exit(42) ; le père teste WIFEXITED avant WEXITSTATUS et retrouve 42. Le mode trois crée trois fils, chacun terminant sa branche. Le mode arbre laisse volontairement chaque fils continuer la boucle : après trois itérations, on obtient 2\textasciicircum{}3 = 8 processus, père compris.
+\textbf{Réponse aux questions 1 à 4.} J’ai commencé par créer un fils avec fork et par afficher les identifiants des deux processus. Le père reçoit le PID du fils, alors que fork renvoie 0 dans le fils. J’ai fait terminer le fils avec \_\allowbreak{}exit(42), puis j’ai récupéré ce code dans le père avec waitpid et WEXITSTATUS, après avoir vérifié WIFEXITED. J’ai aussi essayé les variantes à trois fils et en arbre : dans cette dernière, les fils poursuivent la boucle et le nombre total atteint huit processus après trois tours.
 
-\textbf{Commentaire technique.} Arbre logique : P crée A au tour 0 ; au tour 1, P crée B et A crée C ; au tour 2, P crée D, A crée E, B crée F et C crée G. P a donc A/B/D, A a C/E et C a G. Sans wait, le noyau conserve le statut du fils terminé : il apparaît Z dans ps. Le test garde cette situation trois secondes, puis récolte le fils ; le zombie ne consomme pas de temps CPU mais occupe une entrée de la table des processus.
+\textbf{Ce que j’en retiens.} Pour observer un zombie, j’ai retardé la récupération du fils par le père. ps affiche alors l’état Z ; après waitpid, cette entrée disparaît. J’en retiens qu’un fils terminé doit encore être récolté. Il ne travaille plus et ne consomme plus de temps CPU, mais son statut reste conservé par le noyau. L’arbre obtenu s’explique en suivant chaque appel à fork, et non en comptant seulement les passages du père dans la boucle.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_01.c}.
+\textbf{Code commenté :} \path{codes/exercice_01.c}.
 \preuve{01}{Exercice 1 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 02 : analyse, correspondance et preuve authentique.
 \clearpage\section{Tubes anonymes}
-\textbf{Réponse aux questions 1 à 3.} Un tube est un flux unidirectionnel : fd[0] lit et fd[1] écrit. Chaque processus ferme les extrémités inutilisées pour ne pas conserver artificiellement un lecteur ou un écrivain. Le programme emploie deux tubes : saisie du père vers fils, conversion en majuscules du fils vers père. Les lectures/écritures courtes et EINTR sont gérés ; toupper reçoit un unsigned char pour éviter un argument négatif indéfini. La transformation concerne les caractères mono-octet de la locale C.
+\textbf{Réponse aux questions 1 à 3.} Pour faire communiquer le père et le fils, j’ai utilisé deux tubes : le premier transporte le texte vers le fils, le second ramène le texte converti en majuscules. J’ai fermé les extrémités inutiles dans chaque processus. Le programme traite les lectures et écritures partielles ainsi que les interruptions EINTR. Avant toupper, j’ai converti le caractère en unsigned char ; la conversion reste limitée aux caractères mono-octet de la locale C.
 
-\textbf{Commentaire technique.} Si le père conserve une écriture ouverte, le fils ne reçoit jamais EOF après les données. Le père peut recevoir les caractères convertis mais attend ensuite EOF sur le tube de retour : les deux restent bloqués. Le mode sans-fermeture reproduit cela sous timeout (code 124 attendu). Les essais couvrent une ligne et une entrée vide. Deux tubes sont nécessaires car un seul tube ne fournit pas un canal duplex indépendant.
+\textbf{Ce que j’en retiens.} J’ai ensuite conservé volontairement une extrémité d’écriture ouverte. Le texte est transmis, mais la fin de fichier n’arrive pas et le programme reste bloqué. J’ai limité cet essai avec timeout : le code 124 est donc attendu. Cette manipulation m’a montré que la fermeture des descripteurs fait partie du protocole. Un seul tube ne suffisait pas ici, puisque j’avais besoin de deux sens de communication indépendants.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_fiche_IPC_exercice_02.c}.
+\textbf{Code commenté :} \path{codes/exercice_02.c}.
 \preuve{02}{Exercice 2 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 03 : analyse, correspondance et preuve authentique.
 \clearpage\section{Signaux}
-\textbf{Réponse aux questions 1 à 3.} Le gestionnaire SIGINT se limite à positionner un sig\_\allowbreak{}atomic\_\allowbreak{}t ; l’affichage se fait dans le flot normal. SIGINT est bloqué pendant l’installation et sigsuspend débloque et attend atomiquement : cela supprime la course entre le test du drapeau et l’endormissement. Pour SIGUSR1, le masque est établi avant fork puis le fils appelle sigwait cinq fois. Le père envoie un signal toutes les deux secondes et attend la fin du fils.
+\textbf{Réponse aux questions 1 à 3.} J’ai installé un traitement de SIGINT qui mémorise la demande dans un sig\_\allowbreak{}atomic\_\allowbreak{}t ; les affichages restent dans le programme principal. Le premier signal est reçu sans arrêter le programme, puis le second permet sa fermeture. Pour éviter un signal perdu entre un test et l’attente, j’ai utilisé un masque de signaux avec sigsuspend. Dans l’autre essai, le père envoie cinq SIGUSR1 espacés de deux secondes et le fils les reçoit avec sigwait.
 
-\textbf{Commentaire technique.} Les signaux ordinaires ne constituent pas une file de messages : plusieurs occurrences simultanément en attente peuvent être fusionnées. L’intervalle de deux secondes suffit dans cet essai, mais un protocole général utiliserait un acquittement ou des signaux temps réel. SIGKILL et SIGSTOP ne sont ni interceptables, ni bloquables, ni ignorables : le noyau conserve ainsi un moyen imposé de terminer ou suspendre un processus.
+\textbf{Ce que j’en retiens.} Les cinq réceptions apparaissent dans la sortie de l’essai. Il ne faut pourtant pas en déduire que les signaux ordinaires constituent une file de messages : plusieurs occurrences en attente peuvent être regroupées. Pour un échange plus général, je prévoirais des acquittements ou des signaux temps réel. J’ai aussi retenu que SIGKILL et SIGSTOP ne peuvent être ni interceptés, ni bloqués, ni ignorés.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_fiche_IPC_exercice_03.c}.
+\textbf{Code commenté :} \path{codes/exercice_03.c}.
 \preuve{03}{Exercice 3 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 04 : analyse, correspondance et preuve authentique.
 \clearpage\section{Mémoire partagée et condition de course}
-\textbf{Réponse aux questions 1 à 3.} Quatre fils accèdent au même entier créé par mmap MAP\_\allowbreak{}SHARED | MAP\_\allowbreak{}ANONYMOUS et effectuent chacun 100000 incréments. L’attendu est 400000. Un incrément est une lecture, un calcul puis une écriture : deux exécutants peuvent lire x et tous deux écrire x+1, perdant une mise à jour. Le yield de démonstration élargit cette fenêtre sans introduire de synchronisation. Dix exécutions sont conservées dans les preuves.
+\textbf{Réponse aux questions 1 à 3.} J’ai placé un compteur dans une zone mmap partagée, puis j’ai lancé quatre fils effectuant chacun 100000 incréments. La valeur attendue est donc 400000. Sans protection, mes dix essais donnent des valeurs inférieures : des mises à jour sont perdues lorsque plusieurs fils lisent la même valeur avant d’écrire leur résultat. Le yield ajouté au programme rend ce problème plus facile à observer.
 
-\textbf{Commentaire technique.} Section critique : partie accédant à un état partagé dont l’invariant doit être protégé. Exclusion mutuelle : au plus un exécutant y accède à la fois. Condition de course : le résultat dépend d’entrelacements non maîtrisés. volatile ne rend pas une opération atomique ; il sert ici à garder les accès observables dans la démonstration. Le modèle C ne garantit pas les résultats d’une course, en particulier entre threads : seule la version protégée est une solution correcte.
+\textbf{Ce que j’en retiens.} Cet exercice m’a permis de repérer la section critique : la lecture, le calcul et l’écriture du compteur doivent être protégés ensemble. L’exclusion mutuelle empêche deux exécutants d’y entrer simultanément. volatile ne remplace pas un verrou et ne rend pas l’incrément atomique. La version sans protection sert à illustrer la course ; je ne la considère pas comme une solution correcte, en particulier pour les threads où la course constitue un comportement indéfini en C.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_fiche_IPC_exercice_04.c}.
+\textbf{Code commenté :} \path{codes/exercice_04.c}.
 \preuve{04}{Exercice 4 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 05 : analyse, correspondance et preuve authentique.
 \clearpage\section{FIFO et mini-messagerie}
-\textbf{Réponse aux questions 1 à 4.} Un FIFO est un tube nommé dans le système de fichiers. Sa création peut se faire avec mkfifo /tmp/tp\_\allowbreak{}fifo\_\allowbreak{}24p1084 ou le mode creer utilisant mkfifo(). Un émetteur et un récepteur indépendants ouvrent le même chemin et transfèrent des lignes. Sans lecteur, open en écriture bloque ; avec O\_\allowbreak{}NONBLOCK, il échoue immédiatement avec ENXIO. Les tests vérifient ces deux comportements et le contenu reçu.
+\textbf{Réponse aux questions 1 à 4.} J’ai créé un FIFO, puis lancé un émetteur et un récepteur indépendants sur le même chemin. Les lignes envoyées sont bien reçues dans l’ordre. J’ai aussi essayé une ouverture en écriture sans lecteur : elle attend en mode bloquant et échoue avec ENXIO lorsque O\_\allowbreak{}NONBLOCK est utilisé. Ces deux essais m’ont aidé à distinguer l’existence du fichier FIFO de la présence effective d’un correspondant.
 
-\textbf{Commentaire technique.} Le mode duplex utilise deux chemins, inversés entre les pairs. Chaque pair ouvre son entrée non bloquante avant d’ouvrir sa sortie ; poll surveille le clavier et les messages. quit provoque la fermeture des deux côtés. Les essais échangent aller, retour puis quit. Le lanceur crée des chemins propres au TP et les supprime après les deux terminaisons. Ne pas supprimer un FIFO appartenant à un autre travail.
+\textbf{Ce que j’en retiens.} Pour l’échange dans les deux sens, j’ai utilisé deux FIFO en inversant les rôles entre les pairs. poll surveille les messages et la saisie au clavier. Les essais échangent aller, retour puis quit, et les deux programmes ferment leurs descripteurs. J’ai supprimé uniquement les chemins créés pour le TP, une fois les échanges terminés. Il faut éviter de laisser un FIFO de test ou de supprimer celui d’un autre travail.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_05.c}.
+\textbf{Code commenté :} \path{codes/exercice_05.c}.
 \preuve{05}{Exercice 5 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 06 : analyse, correspondance et preuve authentique.
 \clearpage\section{Sémaphore et granularité}
-\textbf{Réponse aux questions 1 à 3.} Un sémaphore POSIX nommé, initialisé à 1, protège les incréments des quatre processus. sem\_\allowbreak{}wait reprend après EINTR et sem\_\allowbreak{}post libère la section critique. Le nom contient le PID pour isoler chaque essai ; sem\_\allowbreak{}close ferme les références et sem\_\allowbreak{}unlink supprime le nom. La valeur finale doit être exactement 400000, et les essais protégés échouent si elle diffère.
+\textbf{Réponse aux questions 1 à 3.} J’ai repris le compteur partagé et ajouté un sémaphore POSIX nommé, initialisé à 1. Chaque processus appelle sem\_\allowbreak{}wait avant sa section critique et sem\_\allowbreak{}post en sortant. Cette fois, les essais protégés donnent bien 400000. J’ai donné au sémaphore un nom propre à chaque essai, puis j’ai fermé ses références avec sem\_\allowbreak{}close et supprimé son nom avec sem\_\allowbreak{}unlink.
 
-\textbf{Commentaire technique.} Le verrou par incrément effectue 400000 paires wait/post. Par blocs de 1000, il n’en effectue que 400. Cette granularité amortit le coût de synchronisation mais conserve le verrou plus longtemps et peut réduire l’équité et la réactivité. Les temps CLOCK\_\allowbreak{}MONOTONIC sont comparés à travail utile constant ; la performance dépend du nombre de CPU, de l’ordonnanceur et de la contention.
+\textbf{Ce que j’en retiens.} J’ai comparé une prise de verrou par incrément et une prise par bloc de 1000. La première version effectue 400000 paires wait/post, contre 400 pour la seconde. Le regroupement réduit donc le nombre d’opérations de synchronisation, mais conserve le verrou plus longtemps. Je compare les temps à travail utile identique, sans considérer le résultat d’une seule VM comme une règle valable sur toutes les machines.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_fiche_IPC_exercice_06.c}.
+\textbf{Code commenté :} \path{codes/exercice_06.c}.
 \preuve{06}{Exercice 6 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 07 : analyse, correspondance et preuve authentique.
 \clearpage\section{Mémoire POSIX entre programmes indépendants}
-\textbf{Réponse aux questions 1 à 4.} Le serveur crée un nom shm\_\allowbreak{}open avec O\_\allowbreak{}EXCL, dimensionne le segment par ftruncate et y mappe la structure. Le client ouvre ensuite ce même nom et dépose son texte. Le serveur annonce PRET avant que le lanceur démarre le client : le démarrage ne repose pas sur un sleep. Le délai d’une seconde ajouté ensuite sert uniquement à mesurer le CPU pendant l’attente.
+\textbf{Réponse aux questions 1 à 4.} J’ai séparé le serveur et le client en deux programmes utilisant le même nom de mémoire partagée. Le serveur crée le segment avec shm\_\allowbreak{}open et O\_\allowbreak{}EXCL, le dimensionne avec ftruncate, puis utilise mmap. Le client ouvre le segment et y dépose son message. J’attends le message PRET du serveur avant de démarrer le client : le délai d’une seconde ajouté ensuite sert à observer l’attente, pas à garantir le démarrage.
 
-\textbf{Commentaire technique.} La boucle active occupe un cœur tout en attendant ; volatile n’est pas une primitive POSIX de publication, cette version est volontairement pédagogique et non portable comme protocole concurrent. La version correcte publie le texte avant sem\_\allowbreak{}post(pret) ; le serveur attend pret, affiche puis poste lu. Le client attend lu. Le lanceur attend la fin du client avant d’autoriser le serveur à détruire les sémaphores, puis shm\_\allowbreak{}unlink libère le nom.
+\textbf{Ce que j’en retiens.} J’ai essayé une boucle d’attente active, puis une attente par sémaphore. La boucle occupe le processeur et volatile n’en fait pas un protocole de synchronisation portable. Avec les sémaphores, le serveur attend pret, lit le message et signale lu ; le client attend cet acquittement. Le nettoyage intervient après sa fin, avec destruction des sémaphores et shm\_\allowbreak{}unlink. La version par sémaphore est celle que je retiens pour l’échange.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_07.c}.
+\textbf{Code commenté :} \path{codes/exercice_07.c}.
 \preuve{07}{Exercice 7 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 08 : analyse, correspondance et preuve authentique.
 \clearpage\section{Threads et mutex}
-\textbf{Réponse aux questions 1 à 3.} Quatre threads utilisent une variable globale commune. Sans verrou, les incréments se chevauchent et le programme contient une course de données, indéfinie au sens du C. Avec pthread\_\allowbreak{}mutex\_\allowbreak{}t, les mêmes 400000 incréments sont sérialisés ; pthread\_\allowbreak{}create, pthread\_\allowbreak{}join et les opérations mutex sont vérifiés par leur code de retour propre, non par errno directement.
+\textbf{Réponse aux questions 1 à 3.} J’ai refait l’essai du compteur avec quatre threads partageant une variable globale. Sans mutex, les incréments se chevauchent et le résultat reste inférieur à 400000. J’ai ensuite placé l’incrément sous mutex, puis essayé des blocs de 1000 : les versions protégées retrouvent la valeur attendue. J’ai attendu la fin des threads avec pthread\_\allowbreak{}join et vérifié les codes renvoyés par les fonctions pthread.
 
-\textbf{Commentaire technique.} Le comparatif avec le sémaphore de l’exercice 6 inclut le lancement des quatre exécutants et leur jonction. Un mutex a un propriétaire : seul le thread qui l’a verrouillé doit le libérer. Un sémaphore est un compteur d’autorisations pouvant être posté par un autre exécutant. Les mesures de cette VM ne suffisent pas à conclure qu’un mécanisme est toujours plus rapide.
+\textbf{Ce que j’en retiens.} Par rapport aux processus, les threads accèdent directement au même espace mémoire, mais ce partage rend les erreurs de synchronisation plus immédiates. Le mutex appartient ici au processus et doit être utilisé par tous les accès concernés. J’ai comparé ces essais à ceux du sémaphore de l’exercice 6. Les mesures dépendent toutefois de la charge et de l’ordonnancement de la VM ; elles ne suffisent pas à établir qu’une solution est toujours plus rapide.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_fiche_IPC_exercice_08.c}.
+\textbf{Code commenté :} \path{codes/exercice_08.c}.
 \preuve{08}{Exercice 8 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 09 : analyse, correspondance et preuve authentique.
 \clearpage\section{Producteur-consommateur}
-\textbf{Réponse aux questions 1 à 3.} Le tampon circulaire a cinq cases. vide démarre à 5, plein à 0 et mutex à 1. Les trois producteurs se partagent exactement les identifiants 0 à 9999 par pas de trois ; les deux consommateurs mémorisent chaque identifiant reçu. Le père attend la fin des producteurs, ajoute deux sentinelles -1 et attend les consommateurs. Les sentinelles suivent toutes les données déjà déposées.
+\textbf{Réponse aux questions 1 à 3.} J’ai construit un tampon circulaire de cinq cases avec trois producteurs et deux consommateurs. Le sémaphore des places libres commence à 5, celui des éléments disponibles à 0, et un mutex protège les indices. Les producteurs se partagent les nombres de 0 à 9999. Après leur terminaison, j’insère deux sentinelles -1 pour arrêter les consommateurs, une fois les données déjà déposées traitées.
 
-\textbf{Commentaire technique.} Les deux versions (threads et processus) contrôlent 10000 éléments, une occurrence de chaque identifiant et une somme 49995000. Dans la version processus, tout l’état et les sémaphores sont dans MAP\_\allowbreak{}SHARED et sem\_\allowbreak{}init emploie pshared=1. Prendre mutex avant vide provoque un interblocage lorsque le tampon est plein : le producteur attend vide tout en gardant mutex ; le consommateur ne peut pas prendre mutex pour retirer un élément et poster vide.
+\textbf{Ce que j’en retiens.} Les versions avec threads et avec processus contrôlent 10000 éléments et retrouvent la somme 49995000. J’ai vérifié que chaque identifiant apparaît une seule fois. Dans la version processus, l’état partagé et les sémaphores se trouvent dans un mmap partagé, avec pshared=1. Le producteur attend une place avant de prendre le mutex ; le consommateur attend un élément avant de le prendre. Cet ordre évite de bloquer le tampon tout en attendant sa disponibilité.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_fiche_IPC_exercice_09.c}.
+\textbf{Code commenté :} \path{codes/exercice_09.c}.
 \preuve{09}{Exercice 9 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 10 : analyse, correspondance et preuve authentique.
 \clearpage\section{Lecteurs-rédacteurs}
-\textbf{Réponse aux questions 1 à 4.} La priorité aux lecteurs protège nb\_\allowbreak{}lecteurs par un mutex ; le premier lecteur réserve room et le dernier le libère. Tant qu’un lecteur reste actif, les suivants entrent devant un rédacteur en attente. Le test maintient un lecteur initial, laisse passer cent nouveaux lecteurs et vérifie que le rédacteur attend encore. Après libération du dernier lecteur, le rédacteur termine.
+\textbf{Réponse aux questions 1 à 4.} J’ai d’abord testé la priorité aux lecteurs. Un mutex protège leur compteur : le premier lecteur bloque les rédacteurs et le dernier les libère. En maintenant des lecteurs qui se relaient, mon essai fait passer 100 nouveaux lecteurs alors que le rédacteur attend encore. Après le départ du dernier lecteur, le rédacteur peut enfin terminer. J’ai ensuite comparé cette version avec une entrée commune aux lecteurs et aux rédacteurs.
 
-\textbf{Commentaire technique.} Ce préfixe fini illustre un scénario extensible de famine ; il ne prouve pas une attente infinie par une observation finie. La seconde version ajoute un tourniquet tenu par le rédacteur pendant son accès : une arrivée de lecteurs ne peut plus contourner indéfiniment un rédacteur admis au tourniquet. L’absence de famine absolue suppose une politique d’ordonnancement et de réveil équitable, que POSIX n’impose pas pour tout sémaphore. Le test de débit réalise 90000 lectures et 10000 écritures avec dix threads.
+\textbf{Ce que j’en retiens.} Cette observation illustre la famine possible d’un rédacteur, sans prouver une attente infinie sur toutes les machines. Le tourniquet de la seconde version empêche les nouveaux lecteurs de dépasser continuellement un rédacteur qui l’a acquis. L’équité dépend encore des hypothèses d’ordonnancement : un sémaphore POSIX ne garantit pas à lui seul un ordre FIFO. Les comparaisons portent ici sur 90000 lectures et 10000 écritures.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_10.c}.
+\textbf{Code commenté :} \path{codes/exercice_10.c}.
 \preuve{10}{Exercice 10 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 11 : analyse, correspondance et preuve authentique.
 \clearpage\section{Dîner des philosophes}
-\textbf{Réponse aux questions 1 à 4.} Le mode 0 force chaque philosophe à prendre sa fourchette gauche puis utilise une barrière pour garantir que tous la détiennent avant de demander la droite. Le blocage est donc reproductible, et timeout termine la démonstration. Les conditions de Coffman sont : exclusion mutuelle, détention et attente, absence de préemption, attente circulaire. Il faut casser au moins une condition pour prévenir l’interblocage.
+\textbf{Réponse aux questions 1 à 4.} Pour reproduire l’interblocage, j’ai fait prendre à chaque philosophe sa fourchette gauche avant de demander celle de droite. Une barrière les place tous dans cette situation ; l’essai se bloque et timeout l’arrête. J’ai ensuite essayé deux solutions : imposer un ordre croissant de prise des fourchettes, puis limiter à quatre le nombre de philosophes autorisés à en demander.
 
-\textbf{Commentaire technique.} Solution 1 : prendre les fourchettes par indice croissant casse l’attente circulaire. Solution 2 : un sémaphore autorise au plus quatre philosophes à prendre leurs fourchettes ; le cycle complet de cinq détenteurs est impossible. Chacun effectue 1000 repas ; le programme affiche le nombre et le temps maximal d’attente. L’absence d’interblocage n’implique pas l’absence de famine : ni les mutex ni ces protocoles ne garantissent une attente bornée sans hypothèse d’équité.
+\textbf{Ce que j’en retiens.} La première solution casse l’attente circulaire. La seconde laisse au moins un philosophe progresser au lieu de laisser les cinq se bloquer chacun avec une fourchette. Les programmes effectuent 1000 repas par philosophe et relèvent l’attente maximale. J’ai ainsi retrouvé les conditions de Coffman : exclusion mutuelle, détention et attente, absence de préemption et attente circulaire. Supprimer l’interblocage ne garantit pas pour autant une attente bornée pour chacun.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_11.c}.
+\textbf{Code commenté :} \path{codes/exercice_11.c}.
 \preuve{11}{Exercice 11 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 12 : analyse, correspondance et preuve authentique.
 \clearpage\section{Barrière réutilisable}
-\textbf{Réponse aux questions 1 à 4.} La barrière maison possède un mutex, une condition, un compteur d’arrivées et une génération. Le dernier des quatre threads remet le compteur à zéro, incrémente la génération et réveille les autres. Chacun attend tant que sa génération est la génération courante. Un réveil parasite ne lui permet donc pas de franchir la barrière prématurément.
+\textbf{Réponse aux questions 1 à 4.} J’ai réalisé une barrière réutilisable avec un mutex, une condition, un compteur d’arrivées et un numéro de génération. Le dernier des quatre threads remet le compteur à zéro, change la génération et réveille les autres. Chaque attente est placée dans une boucle while. J’ai testé 1000 tours, puis comparé ce fonctionnement à celui de pthread\_\allowbreak{}barrier\_\allowbreak{}wait.
 
-\textbf{Commentaire technique.} Le test effectue 1000 tours ; après le rendez-vous, chaque thread vérifie que tous ont terminé le tour courant. Un second rendez-vous évite qu’un thread écrive le prochain tour pendant la lecture de ce contrôle. if serait incorrect : un réveil parasite ou concurrent ne prouve pas que la condition est vraie. La version native pthread\_\allowbreak{}barrier\_\allowbreak{}t utilise le même travail et le même nombre de rendez-vous pour rendre les temps comparables.
+\textbf{Ce que j’en retiens.} Le contrôle vérifie que tous les threads ont terminé leur travail du tour avant qu’un autre ne le considère achevé. Un second rendez-vous protège la réutilisation des données du tour suivant. Sans numéro de génération, un réveil pourrait être confondu avec celui d’un autre passage. J’ai conservé le même nombre de rendez-vous pour comparer les temps des deux versions sans changer le travail demandé.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_12.c}.
+\textbf{Code commenté :} \path{codes/exercice_12.c}.
 \preuve{12}{Exercice 12 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 13 : analyse, correspondance et preuve authentique.
 \clearpage\section{Mutex inter-processus robuste}
-\textbf{Réponse aux questions 1 à 4.} Un mutex est placé dans un segment shm\_\allowbreak{}open avec PTHREAD\_\allowbreak{}PROCESS\_\allowbreak{}SHARED. Dans le cas robuste, on ajoute PTHREAD\_\allowbreak{}MUTEX\_\allowbreak{}ROBUST. Le fils détient le verrou, enregistre une sauvegarde, marque une transaction en cours et modifie l’état ; un tube prouve au père qu’il a atteint cet endroit avant kill(SIGKILL). Le père attend sa mort avant d’essayer de verrouiller.
+\textbf{Réponse aux questions 1 à 4.} J’ai placé un mutex dans une mémoire partagée avec PTHREAD\_\allowbreak{}PROCESS\_\allowbreak{}SHARED, puis comparé un mutex ordinaire à un mutex robuste. Le fils prend le verrou et commence une modification du solde après sauvegarde de l’ancienne valeur. Un tube permet au père de vérifier que le fils est bien à cet endroit avant de le terminer avec SIGKILL. Le père attend sa mort, puis tente de reprendre le verrou.
 
-\textbf{Commentaire technique.} Un mutex ordinaire reste pris : pthread\_\allowbreak{}mutex\_\allowbreak{}timedlock atteint ETIMEDOUT après une seconde. Un mutex robuste renvoie EOWNERDEAD et donne néanmoins la propriété du verrou au réparateur. Le père restaure le solde 100 depuis la sauvegarde, efface le drapeau, appelle pthread\_\allowbreak{}mutex\_\allowbreak{}consistent puis unlock. Si l’état ne peut pas être réparé, ne pas annoncer consistent ; déverrouiller sans cela rend le mutex ENOTRECOVERABLE et impose une reconstruction contrôlée du segment.
+\textbf{Ce que j’en retiens.} Le mutex ordinaire reste verrouillé : l’attente temporisée aboutit à ETIMEDOUT. Le mutex robuste renvoie EOWNERDEAD tout en donnant le verrou au père. J’ai alors restauré le solde à 100, effacé l’état de transaction, appelé pthread\_\allowbreak{}mutex\_\allowbreak{}consistent puis déverrouillé. Ce retour ne signifie donc pas que les données sont déjà réparées. Si je ne pouvais pas les rétablir, je ne devrais pas annoncer leur cohérence.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_13.c}.
+\textbf{Code commenté :} \path{codes/exercice_13.c}.
 \preuve{13}{Exercice 13 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 14 : analyse, correspondance et preuve authentique.
 \clearpage\section{Tampon SPSC sans verrou}
-\textbf{Réponse aux questions 1 à 4.} Le producteur seul écrit head et les cases libres ; le consommateur seul écrit tail et lit les cases publiées. Après écriture d’une case, store(head, release) la publie ; load(head, acquire) côté consommateur assure sa visibilité. Le consommateur publie ensuite tail avec release ; le producteur le charge avec acquire avant de réutiliser une case. Le taux d’occupation est head-tail et la capacité vaut 1024.
+\textbf{Réponse aux questions 1 à 4.} J’ai utilisé un tampon SPSC avec un producteur qui écrit l’indice head et un consommateur qui écrit tail. Après avoir rempli une case, le producteur publie head avec une opération release ; le consommateur lit cet indice avec acquire avant de lire les données. Le même principe protège la réutilisation des cases. Mon essai porte sur 100 millions de valeurs, dont l’ordre est vérifié.
 
-\textbf{Commentaire technique.} head et tail sont alignés sur deux lignes de cache distinctes de 64 octets. Le programme vérifie atomic\_\allowbreak{}is\_\allowbreak{}lock\_\allowbreak{}free sur la cible. Le test transmet et vérifie dans l’ordre chacun des 100 millions d’identifiants, pas seulement une somme. Deux producteurs pourraient sélectionner la même case, et deux consommateurs le même élément : passer à MPSC/MPMC exige un autre protocole (réservations atomiques et séquences par case). Lock-free ne signifie pas que l’ordonnanceur garantit à chaque processus de progresser à temps borné.
+\textbf{Ce que j’en retiens.} J’ai séparé les deux indices sur des lignes de cache et vérifié atomic\_\allowbreak{}is\_\allowbreak{}lock\_\allowbreak{}free sur la cible. Ce fonctionnement dépend de l’hypothèse d’un seul producteur et d’un seul consommateur. Ajouter d’autres exécutants sans changer le protocole pourrait faire réserver la même case plusieurs fois. J’en retiens aussi que lock-free ne veut pas dire que l’ordonnanceur garantit un délai maximal de progression à chaque processus.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_14.c}.
+\textbf{Code commenté :} \path{codes/exercice_14.c}.
 \preuve{14}{Exercice 14 : commandes et sorties observées dans le terminal réel.}
 
 % Exercice 15 : analyse, correspondance et preuve authentique.
 \clearpage\section{Serveur de journalisation et étude comparative}
-\textbf{Réponse aux questions 1 à 4.} Le collecteur père crée 1, 4 ou 16 clients processus. Chaque client émet 500 messages de charge utile 64 octets ou 4096 octets, avec en-tête client/séquence/horloge monotone. Les quatre transports sont : un FIFO par client, un socketpair UNIX par client, une file POSIX partagée et un tampon partagé protégé par mutex robuste avec notification sémaphore. Un canal FIFO distinct isole la trame d’un client mort ; cela évite de mélanger des fragments de messages dépassant PIPE\_\allowbreak{}BUF.
+\textbf{Réponse aux questions 1 à 4.} Pour le mini-projet, j’ai développé un collecteur et plusieurs clients avec quatre transports : FIFO, socketpair UNIX, file de messages POSIX et mémoire partagée avec mutex robuste et sémaphore. J’ai gardé le même format de message pour comparer les variantes. Chaque message comporte un identifiant de client, une séquence et une date monotone. Le collecteur contrôle le contenu, puis l’ajoute au journal horodaté.
 
-\textbf{Commentaire technique.} Chaque message complet est validé par son identifiant et son contenu puis écrit dans un journal horodaté. SIGTERM demande l’arrêt des producteurs, attend leur terminaison et vide tous les transports avant fflush/fsync/fermeture. Le test crash tue le client 0 après la moitié de ses messages ; FIFO/socket ajoutent une trame incomplète rejetée, et SHM tue le client verrou pris avant publication head. Les autres clients doivent terminer. Le total reçu est comparé aux envois terminés et les préfixes de séquence sont contrôlés. Les résultats, limites et choix sont détaillés ci-dessous et dans la note de deux pages.
+\textbf{Ce que j’en retiens.} J’ai mesuré les configurations à 1, 4 et 16 clients, avec des charges de 64 et 4096 octets. J’ai aussi testé SIGTERM et la mort d’un client. Pour les flux FIFO et socket, une trame incomplète est rejetée ; dans le tampon partagé, la publication suit l’écriture de la case et le mutex robuste permet la reprise d’un verrou abandonné. Je présente les mesures dans les tableaux et graphiques suivants, puis mes choix et les limites dans la note de conception.
 
-\textbf{Code commenté :} \path{codes/code_questions_01_02_03_04_fiche_IPC_exercice_15.c}.
+\textbf{Code commenté :} \path{codes/exercice_15.c}.
 \preuve{15}{Exercice 15 : commandes et sorties observées dans le terminal réel.}
 \clearpage
 % Le tableau reprend les valeurs mesurées, sans les remplacer par des estimations.
 \section{Synthèse des mesures du journal IPC}
-Le fichier CSV conserve les exécutions de référence. Chaque configuration
-normale envoie 500 messages par client, avec 1, 4 ou 16 clients et des charges
-de 64 ou 4096 octets. Les performances dépendent de l'ordonnancement et de
-la charge de la VM : elles décrivent cette exécution et ne sont pas des
-constantes universelles. Les latences sont mesurées à la réception avant
-la persistance du journal ; elles ne mesurent pas un acquittement après fsync.
+J’ai regroupé ci-dessous les mesures de ma campagne d’essais.
+Pour chaque configuration, chaque client envoie 500 messages. J’ai fait
+varier le nombre de clients (1, 4 ou 16) et la charge utile (64 ou 4096 octets).
+Je présente le débit, la latence médiane et le p99 pour chaque transport.
+
+Ces résultats correspondent à ma VM et à sa charge au moment de l’essai.
+Je ne les interprète donc pas comme un classement universel. La latence est
+mesurée à la réception, avant l’écriture du message dans le journal ; elle
+ne représente pas un acquittement après fsync.
 \begin{longtable}{lrrrrr}
 \toprule
 Transport & Clients & Octets & msg/s & Médiane ($\mu$s) & p99 ($\mu$s)\\
@@ -246,12 +247,13 @@ shm & 4 & 4096 & 25518.77 & 506.965 & 3699.577\\
 shm & 16 & 64 & 35447.08 & 551.923 & 8140.727\\
 shm & 16 & 4096 & 20965.22 & 454.792 & 15086.151\\
 \bottomrule\end{longtable}
-\textbf{Commentaire sur les pannes.} La disparition du client 0 à mi-parcours
-laisse 1750 messages complets pour quatre clients de 500 messages. Les trames
-partielles FIFO/socket sont écartées. En mémoire partagée, le mutex robuste
-permet de récupérer un verrou abandonné et la publication de l'index suit
-l'écriture de la donnée. Le compteur « envoyé » n'est pas un acquittement
-durable : un arrêt entre transfert et mise à jour peut le rendre ambigu.
+\textbf{Mon observation des pannes.} Dans le test où le client 0 s’arrête
+à mi-parcours, j’attends 1750 messages complets pour quatre clients de
+500 messages. Les trames incomplètes sont écartées pour FIFO et socket.
+Pour la mémoire partagée, j’ai utilisé le mutex robuste et publié l’indice
+après l’écriture de la case. Je garde cependant une limite : le compteur
+des messages envoyés n’est pas un acquittement durable. Une interruption
+entre le transfert et sa mise à jour peut encore créer une ambiguïté.
 
 \clearpage
 % Les trois graphiques vectoriels sont dérivés du même CSV que le tableau.
@@ -264,7 +266,15 @@ graphique sont communes aux deux tailles de charge utile.\normalsize
 \clearpage\section{Commentaires du code et traçabilité}
 % Cette preuve complète les commentaires présents dans les quinze sources C.
 \preuve{16}{Extrait réel du fichier C : commentaires de l'exercice 13.}
-Les commentaires expliquent les invariants, les sections critiques, les
-conditions de réveil et la récupération après abandon de verrou. Ils sont
-conservés dans le dépôt et dans l'archive des sources.
+J’ai commenté les parties où l’ordre des opérations compte : accès au
+compteur, attente d’une donnée, réveil et réparation après abandon de verrou.
+Ces commentaires m’aident à relier le programme aux explications du rapport.
+
+\section*{Conclusion}\addcontentsline{toc}{section}{Conclusion}
+Ce TP m’a montré qu’un échange correct ne dépend pas seulement de l’envoi
+des données. Il faut aussi prévoir les fermetures, les attentes et la fin
+des participants. Les essais sans protection m’ont aidé à comprendre les
+erreurs ; les versions synchronisées m’ont permis de vérifier les corrections.
+Pour le mini-projet, j’ai également appris à distinguer les performances
+observées des garanties de fiabilité que mon programme peut réellement donner.
 \end{document}

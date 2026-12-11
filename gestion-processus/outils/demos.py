@@ -10,7 +10,7 @@ root=Path(__file__).resolve().parents[1];os.chdir(root)
 mode=sys.argv[1]
 if mode=='mini':
     folder=root/'resultats/demonstrations'/str(os.getpid());folder.mkdir(parents=True)
-    base=['bash','codes/code_exercice_10_superviseur_projet.sh','--interval','0.1','--delay','0.1']
+    base=['bash','codes/surveillance.sh','--interval','0.1','--delay','0.1']
     for scenario,kind,expected in [('normal','normal',0),('erreur_lancement','invalide',75),('limite','echec',75)]:
         log=folder/f'{scenario}.log'
         args=base+['--duration','0.3','--max-restarts','1','--mode',kind,'--log',str(log)]

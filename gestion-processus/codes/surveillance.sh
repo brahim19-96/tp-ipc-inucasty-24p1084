@@ -34,8 +34,8 @@ nettoyer() {
     trap '' INT TERM
     journal ARRET_SIGNAL "$signal" "$code"
     if [[ -n $enfant && -n $debut ]]; then
-        python3 "$base/identite_processus.py" signal "$enfant" "$$" "$debut" CONT 2>/dev/null || :
-        python3 "$base/identite_processus.py" signal "$enfant" "$$" "$debut" TERM 2>/dev/null || :
+        python3 "$base/verifier_processus.py" signal "$enfant" "$$" "$debut" CONT 2>/dev/null || :
+        python3 "$base/verifier_processus.py" signal "$enfant" "$$" "$debut" TERM 2>/dev/null || :
     fi
     [[ -z $enfant ]] || wait "$enfant" 2>/dev/null || :
     journal NETTOYAGE termine "$code"
@@ -55,7 +55,7 @@ while :; do
         invalide) /commande_inexistante_tp_24p1084 &;;
     esac
     enfant=$!
-    debut=$(python3 "$base/identite_processus.py" snapshot "$enfant" "$$" 2>/dev/null) || debut=''
+    debut=$(python3 "$base/verifier_processus.py" snapshot "$enfant" "$$" 2>/dev/null) || debut=''
     # Un enfant très bref peut disparaître avant la lecture de /proc.
     # Écrire explicitement cet état indisponible, plutôt qu'un champ vide.
     etat=${debut:+identifie}
@@ -63,7 +63,7 @@ while :; do
     # /proc distingue l'état réel ; kill -0 seul confond vivant et zombie.
     while [[ -n $debut ]]; do
         verifier_arret
-        etat=$(python3 "$base/identite_processus.py" state "$enfant" "$$" "$debut" 2>/dev/null)
+        etat=$(python3 "$base/verifier_processus.py" state "$enfant" "$$" "$debut" 2>/dev/null)
         garde=$?
         [[ $garde != 4 ]] || { journal IDENTITE_REFUSEE inconnu 4; exit 4; }
         [[ $garde == 0 && $etat != Z ]] || break

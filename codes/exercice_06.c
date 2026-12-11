@@ -1,10 +1,10 @@
-/* FICHE : TP_IPC_INUCASTY_GI3 - Exercice 04, questions 1 à 3.
+/* FICHE : TP_IPC_INUCASTY_GI3 - Exercice 06, questions 1 à 3.
  * Adama Abanda Brahim Arthur - Matricule 24p1084.
  * Les questions théoriques sont traitées dans document/rapport.tex.
  * Le tableau de correspondance du README donne les commandes par question.
- * Ce fichier conserve les commentaires français de l'implémentation testée.
+ * Les commentaires précisent les étapes importantes du programme.
  */
-#include "common.h"
+#include "fonctions.h"
 #include <sched.h>
 /* volatile empêche l'optimiseur de remplacer toute la boucle par une addition.
    Cela ne rend PAS l'incrément atomique ni la course de threads définie en C.

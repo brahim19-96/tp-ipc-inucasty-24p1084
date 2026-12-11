@@ -46,8 +46,8 @@ EXERCICE / CAPTURE 05b
 python3 outils/demos.py calcul
 
 EXERCICE / CAPTURE 06
-chmod +x codes/code_exercice_06_parent.sh
-TP_SLEEP_SECONDS=2 codes/code_exercice_06_parent.sh & parent=$!; sleep 0.2; pstree -p "$parent"
+chmod +x codes/parent.sh
+TP_SLEEP_SECONDS=2 codes/parent.sh & parent=$!; sleep 0.2; pstree -p "$parent"
 ps -o pid,ppid,stat,cmd --ppid "$parent"; wait "$parent"
 
 EXERCICE / CAPTURE 07
@@ -82,7 +82,7 @@ fg %+ ; puis Ctrl+C
 kill -TERM "$a"; wait "$a"; jobs -l
 
 EXERCICE 08 : premier terminal
-bash codes/code_exercice_08_superviseur.sh
+bash codes/superviseur.sh
 Dans le second terminal : ps -o pid,ppid,stat,args -p PID_SUPERVISEUR
 Après vérification : kill -TERM PID_SUPERVISEUR
 Puis vérifier les PID du superviseur et de son enfant avec ps.

@@ -57,39 +57,37 @@ def main():
 {\Large\bfseries Adama Abanda Brahim Arthur\par}
 \vspace{4mm}{\large Matricule : 24p1084\par}
 \vfill
-Rapport, code C commenté et preuves d'exécution sous Parrot OS\\
+Compte rendu réalisé sous Parrot OS\\
 Version de remise : décembre 2026
 \end{titlepage}
 \tableofcontents
 \clearpage
 % Méthodologie : distinguer les résultats observés des garanties du programme.
-\section*{Méthode et reproduction}
-\addcontentsline{toc}{section}{Méthode et reproduction}
-Les quinze exercices de la fiche sont implémentés en C. Le dépôt contient un
-fichier nommé par exercice et par questions, les sources communes, un Makefile
-et les essais. Les exercices 4, 6 et 8 partagent le même moteur expérimental :
-chaque fichier est identifié séparément pour faciliter la correction.
+\section*{Introduction}\addcontentsline{toc}{section}{Introduction}
+J’ai réalisé ce TP sous Parrot Security 7.4, dans le terminal Konsole,
+avec mon compte \texttt{adamaabanda}. Mon objectif était de comprendre
+comment les processus et les threads échangent des données, puis comment
+éviter les courses et les blocages lors de ces échanges.
 
-Les captures sont des images de l'affichage réel de la machine virtuelle
-Parrot OS. Les commandes ont été exécutées dans un vrai Bash interactif ouvert
-dans Konsole, avec l'invite habituelle \texttt{adamaabanda@parrot} inchangée.
-Le nom complet est affiché par une commande ; la lecture de
-\path{/etc/os-release} identifie \texttt{Parrot Security 7.4} dans chaque capture.
-La fenêtre du terminal et le bureau Linux restent visibles. Le lanceur transmet
-les commandes au shell et laisse celui-ci afficher son invite et ses résultats.
-Les codes 124 des essais de blocage sont attendus.
-La date visible dans les captures est celle de l'horloge de la VM ; elle ne
-constitue pas une mesure du délai de remise.
+J’ai organisé mes programmes par exercice, avec des noms simples :
+\texttt{exercice\_01.c} à \texttt{exercice\_15.c}. Les fonctions communes
+sont dans \path{codes/commun/fonctions.h}. Pour les exercices 4, 6 et 8,
+j’ai repris le même exemple de compteur afin de comparer les méthodes.
 
-\textbf{Compilation :} \texttt{make -B -j2}. Les options activent C11,
-les avertissements stricts et \texttt{-Werror}. \textbf{Validation :}
-\texttt{python3 test.py}. Les résultats détaillés figurent dans
-\path{resultats/essais.txt} et \path{resultats/mesures.csv}.
+J’ai compilé avec \texttt{make -B -j2}, puis exécuté les essais avec
+\texttt{python3 test.py}. Les options de compilation activent C11 et
+les avertissements stricts. J’ai conservé les résultats dans
+\path{resultats/essais.txt} et les mesures dans \path{resultats/mesures.csv}.
+Les captures présentent mes commandes et leurs résultats dans Parrot.
+Le code 124 de timeout est attendu dans les essais volontairement bloquants.
 
-\textbf{Dépôt de code :} \url{'''+REPO+r'''}.
-Les chemins indiqués dans chaque exercice identifient les réponses codées.
-Les commentaires techniques du rapport sont visibles ; les commentaires
-de fabrication du document sont conservés dans la source \texttt{rapport.tex}.
+J’ai déposé les sources commentées à l’adresse suivante :
+\par\url{'''+REPO+r'''}.
+Les dates visibles dans le terminal suivent l’horloge de la VM ; elles
+peuvent donc différer de la date de rédaction de ce compte rendu.
+J’ai simplifié les noms des fichiers après les essais. Certaines captures
+gardent donc les anciens noms ; les chemins indiqués dans ce rapport et
+dans le dépôt correspondent à la version remise.
 \preuve{00}{Compilation réelle des programmes dans Parrot OS.}
 ''']
     for i,(title,a,b) in enumerate(analyses,1):
@@ -98,18 +96,21 @@ de fabrication du document sont conservés dans la source \texttt{rapport.tex}.
         parts += [f'\n% Exercice {i:02d} : analyse, correspondance et preuve authentique.\n',
                   r'\clearpage\section{'+tex(title)+'}\n',
                   r'\textbf{Réponse aux questions 1 à '+str(entry['questions'])+r'.} '+tex(a).replace(r'\_',r'\_\allowbreak{}')+'\n\n',
-                  r'\textbf{Commentaire technique.} '+tex(b).replace(r'\_',r'\_\allowbreak{}')+'\n\n',
+                  r'\textbf{Ce que j’en retiens.} '+tex(b).replace(r'\_',r'\_\allowbreak{}')+'\n\n',
                   r'\textbf{Code commenté :} \path{'+entry['source']+'}.\n',
                   r'\preuve{'+f'{i:02d}'+r'}{Exercice '+str(i)+r' : commandes et sorties observées dans le terminal réel.}'+'\n']
     parts += [r'''\clearpage
 % Le tableau reprend les valeurs mesurées, sans les remplacer par des estimations.
 \section{Synthèse des mesures du journal IPC}
-Le fichier CSV conserve les exécutions de référence. Chaque configuration
-normale envoie 500 messages par client, avec 1, 4 ou 16 clients et des charges
-de 64 ou 4096 octets. Les performances dépendent de l'ordonnancement et de
-la charge de la VM : elles décrivent cette exécution et ne sont pas des
-constantes universelles. Les latences sont mesurées à la réception avant
-la persistance du journal ; elles ne mesurent pas un acquittement après fsync.
+J’ai regroupé ci-dessous les mesures de ma campagne d’essais.
+Pour chaque configuration, chaque client envoie 500 messages. J’ai fait
+varier le nombre de clients (1, 4 ou 16) et la charge utile (64 ou 4096 octets).
+Je présente le débit, la latence médiane et le p99 pour chaque transport.
+
+Ces résultats correspondent à ma VM et à sa charge au moment de l’essai.
+Je ne les interprète donc pas comme un classement universel. La latence est
+mesurée à la réception, avant l’écriture du message dans le journal ; elle
+ne représente pas un acquittement après fsync.
 \begin{longtable}{lrrrrr}
 \toprule
 Transport & Clients & Octets & msg/s & Médiane ($\mu$s) & p99 ($\mu$s)\\
@@ -121,12 +122,13 @@ Transport & Clients & Octets & msg/s & Médiane ($\mu$s) & p99 ($\mu$s)\\
                 vals=[row[k] for k in ('transport','clients','taille_octets','messages_par_seconde','mediane_us','p99_us')]
                 parts.append(' & '.join(tex(x) for x in vals)+r'\\'+'\n')
     parts += [r'''\bottomrule\end{longtable}
-\textbf{Commentaire sur les pannes.} La disparition du client 0 à mi-parcours
-laisse 1750 messages complets pour quatre clients de 500 messages. Les trames
-partielles FIFO/socket sont écartées. En mémoire partagée, le mutex robuste
-permet de récupérer un verrou abandonné et la publication de l'index suit
-l'écriture de la donnée. Le compteur « envoyé » n'est pas un acquittement
-durable : un arrêt entre transfert et mise à jour peut le rendre ambigu.
+\textbf{Mon observation des pannes.} Dans le test où le client 0 s’arrête
+à mi-parcours, j’attends 1750 messages complets pour quatre clients de
+500 messages. Les trames incomplètes sont écartées pour FIFO et socket.
+Pour la mémoire partagée, j’ai utilisé le mutex robuste et publié l’indice
+après l’écriture de la case. Je garde cependant une limite : le compteur
+des messages envoyés n’est pas un acquittement durable. Une interruption
+entre le transfert et sa mise à jour peut encore créer une ambiguïté.
 
 \clearpage
 % Les trois graphiques vectoriels sont dérivés du même CSV que le tableau.
@@ -139,40 +141,20 @@ graphique sont communes aux deux tailles de charge utile.\normalsize
 \clearpage\section{Commentaires du code et traçabilité}
 % Cette preuve complète les commentaires présents dans les quinze sources C.
 \preuve{16}{Extrait réel du fichier C : commentaires de l'exercice 13.}
-Les commentaires expliquent les invariants, les sections critiques, les
-conditions de réveil et la récupération après abandon de verrou. Ils sont
-conservés dans le dépôt et dans l'archive des sources.
+J’ai commenté les parties où l’ordre des opérations compte : accès au
+compteur, attente d’une donnée, réveil et réparation après abandon de verrou.
+Ces commentaires m’aident à relier le programme aux explications du rapport.
+
+\section*{Conclusion}\addcontentsline{toc}{section}{Conclusion}
+Ce TP m’a montré qu’un échange correct ne dépend pas seulement de l’envoi
+des données. Il faut aussi prévoir les fermetures, les attentes et la fin
+des participants. Les essais sans protection m’ont aidé à comprendre les
+erreurs ; les versions synchronisées m’ont permis de vérifier les corrections.
+Pour le mini-projet, j’ai également appris à distinguer les performances
+observées des garanties de fiabilité que mon programme peut réellement donner.
 ''']
     parts.append(r'\end{document}'+'\n')
     (DOC/'rapport.tex').write_text(''.join(parts),encoding='utf-8')
-    (ROOT/'README.md').write_text(f'''# TP IPC — INUCASTY GI3
-
-Adama Abanda Brahim Arthur — matricule 24p1084.
-
-## Compiler et vérifier sous Linux
-
-```sh
-make -B -j2
-python3 test.py
-```
-
-Chaque fichier `codes/code_questions_..._fiche_IPC_exercice_NN.c` correspond aux questions de l'exercice NN. Le fichier `document/correspondance.json` donne la correspondance exacte. Les exercices 4, 6 et 8 reprennent le même moteur avec des modes distincts. Les commentaires expliquent les choix de synchronisation.
-
-## Rapport LaTeX
-
-Le rapport se trouve dans `document/rapport.pdf` et sa source commentée dans `document/rapport.tex`.
-
-```sh
-cd document
-tectonic rapport.tex
-```
-
-Les captures PNG proviennent directement de l'affichage réel de la VM Parrot OS : bureau, fenêtre Konsole et invite Bash habituelle `adamaabanda@parrot` sont visibles. Chaque capture affiche le nom complet et la sortie de `/etc/os-release` identifiant Parrot Security 7.4. `outils/terminal_natif.py` transmet les commandes à un vrai Bash interactif, sans remplacer son invite ; `outils/session_capture_native.py` ouvre la fenêtre Konsole (dépendance Python : pexpect). `outils/essais_visuels.py` reproduit les scénarios multi-processus. L'horloge de la VM figure telle quelle dans les captures.
-
-`resultats/essais.txt` conserve les essais de référence et `resultats/mesures.csv` leurs mesures. Les temps sont propres à la VM ; les essais de blocage utilisent volontairement `timeout` (retour 124 attendu). Aucun binaire n'est requis dans le dépôt.
-
-Dépôt : {REPO}
-''',encoding='utf-8')
 
 if __name__=='__main__':
     main()

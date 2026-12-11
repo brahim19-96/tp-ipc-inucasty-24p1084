@@ -30,7 +30,7 @@ lines += ['EXERCICE 02 : contrôle réel du terminal','sleep 120 ; puis Ctrl+C',
           'sleep 300 & a=$!; jobs -l','sleep 400 ; puis Ctrl+Z',
           'jobs -l','bg %+','jobs -l','fg %+ ; puis Ctrl+C',
           'kill -TERM "$a"; wait "$a"; jobs -l','',
-          'EXERCICE 08 : premier terminal','bash codes/code_exercice_08_superviseur.sh',
+          'EXERCICE 08 : premier terminal','bash codes/superviseur.sh',
           'Dans le second terminal : ps -o pid,ppid,stat,args -p PID_SUPERVISEUR',
           'Après vérification : kill -TERM PID_SUPERVISEUR',
           'Puis vérifier les PID du superviseur et de son enfant avec ps.']
@@ -55,7 +55,8 @@ files+=list(latest.glob('*.log'))
 destination=options.depot/'gestion-processus'
 for source in files:
     target=destination/source.relative_to(root)
-    target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
+    if source.resolve()!=target.resolve():
+        target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 options.archive.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(options.archive,'w',zipfile.ZIP_DEFLATED) as z:
     for source in files:

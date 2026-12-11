@@ -11,8 +11,8 @@ nettoyer() {
     echo "NETTOYAGE signal=$signal enfant=${enfant:-absent}"
     if [[ -n $enfant && -n $debut ]]; then
         # CONT permet au TERM d'être délivré même si l'enfant est arrêté.
-        python3 "$base/identite_processus.py" signal "$enfant" "$$" "$debut" CONT 2>/dev/null || :
-        python3 "$base/identite_processus.py" signal "$enfant" "$$" "$debut" TERM 2>/dev/null || :
+        python3 "$base/verifier_processus.py" signal "$enfant" "$$" "$debut" CONT 2>/dev/null || :
+        python3 "$base/verifier_processus.py" signal "$enfant" "$$" "$debut" TERM 2>/dev/null || :
     fi
     if [[ -n $enfant ]]; then wait "$enfant" 2>/dev/null || :; fi
     echo "NETTOYAGE_TERMINE code=$code"
@@ -24,7 +24,7 @@ trap 'arret=INT' INT
 trap 'arret=TERM' TERM
 sleep "${TP_SLEEP_SECONDS:-300}" &
 enfant=$!
-debut=$(python3 "$base/identite_processus.py" snapshot "$enfant" "$$") || debut=''
+debut=$(python3 "$base/verifier_processus.py" snapshot "$enfant" "$$") || debut=''
 printf 'superviseur=%s enfant=%s debut=%s\n' "$$" "$enfant" "${debut:-termine}"
 [[ $arret == INT ]] && nettoyer INT 130
 [[ $arret == TERM ]] && nettoyer TERM 143

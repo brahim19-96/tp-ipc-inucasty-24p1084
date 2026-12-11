@@ -30,7 +30,7 @@ commands={
  '13':['bin/ex13 ordinaire','bin/ex13 robuste'],
  '14':['bin/ex14 100000000'],
  '15':['python3 outils/essais_visuels.py journal'],
- '16':["sed -n '1,28p' codes/code_questions_01_02_03_04_fiche_IPC_exercice_13.c"],
+ '16':["sed -n '1,28p' codes/exercice_13.c"],
 }
 size=os.get_terminal_size()
 shell=pexpect.spawn('/bin/bash',['-i'],encoding='utf-8',dimensions=(size.lines,size.columns),timeout=180)

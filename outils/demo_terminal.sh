@@ -39,7 +39,7 @@ case "$case_id" in
 13) run bin/ex13 ordinaire; run bin/ex13 robuste ;;
 14) run bin/ex14 100000000 ;;
 15) run python3 outils/essais_visuels.py journal ;;
-16) run bash -c "sed -n '1,28p' codes/code_questions_01_02_03_04_fiche_IPC_exercice_13.c" ;;
+16) run bash -c "sed -n '1,28p' codes/exercice_13.c" ;;
 17) run bash -c 'git log -1 --format="%h %s"; git ls-files codes | head -17; git status --short' ;;
 *) printf 'Capture inconnue\n'; exit 2 ;;
 esac

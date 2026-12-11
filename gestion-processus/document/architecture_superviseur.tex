@@ -27,14 +27,14 @@
 \section*{Superviseur de processus -- Architecture (1/2)}
 Adama Abanda Brahim Arthur -- 24p1084 -- GI3 -- Parrot OS.
 \subsection*{Objectif et composants}
-Le script Bash de l'exercice 10 lance un enfant connu, observe périodiquement
+Pour ce mini-projet, j’ai écrit surveillance.sh. Il lance un enfant connu et observe périodiquement
 son état, journalise ses décisions et relance une tâche terminée anormalement
 dans un budget défini. Le cas normal utilise \texttt{/bin/sleep}. Les modes
 \texttt{echec} et \texttt{invalide} servent uniquement à reproduire un code 7
 et une erreur de lancement 127. Le garde Python utilise seulement la
 bibliothèque standard et les interfaces Linux pidfd disponibles dans la VM.
 
-Le superviseur possède le PID de l'enfant, son PPID attendu et le champ
+Je conserve le PID de l’enfant, son PPID attendu et le champ
 starttime de procfs. Le garde ouvre d'abord un pidfd, puis vérifie le propriétaire,
 le PPID et la date de création. Un signal est transmis avec
 \texttt{signal.pidfd\_send\_signal} pendant que le descripteur reste ouvert.
@@ -42,14 +42,14 @@ La cible attachée à ce descripteur ne devient pas un futur processus portant
 le même numéro. Il n'existe aucun repli automatique vers un kill ambigu par nom.
 
 \subsection*{Cycle de vie et journalisation}
-Le lancement est suivi de l'enregistrement de l'identité. Une commande très
+Après chaque lancement, j’enregistre l’identité de l’enfant. Une commande très
 brève peut déjà être terminée : Bash conserve son statut pour wait, et l'absence
 du processus n'autorise aucun signal vers un autre PID. L'observation distingue
 les états exposés par procfs, notamment Z. Une fin naturelle de code 0 arrête
 le superviseur ; une fin anormale produit un événement TERMINAISON puis,
 si le budget le permet, REDEMARRAGE avant un nouveau LANCEMENT.
 
-Le budget compte les relances supplémentaires. Avec deux redémarrages,
+J’ai défini le budget comme le nombre de relances supplémentaires. Avec deux redémarrages,
 trois lancements au maximum sont possibles. La limite atteinte produit
 le code 75. Les paramètres incorrects ou un journal déjà existant produisent
 le code 2. Une identité incohérente est refusée, plutôt que de risquer un arrêt
@@ -57,7 +57,7 @@ d'une tâche étrangère. Chaque ligne du journal contient date ISO, superviseur
 PID enfant, état, action, nombre de redémarrages et code de retour.
 
 \subsection*{Signaux et fermeture}
-INT et TERM sont interceptés dès le début. Les traps mémorisent la demande ;
+J’ai installé les traps INT et TERM dès le début du script. Les traps mémorisent la demande ;
 le flot normal termine l'enregistrement d'un lancement avant le nettoyage.
 Les signaux sont ensuite ignorés pendant ce nettoyage pour éviter la réentrance.
 L'enfant identifié reçoit CONT puis TERM, et wait récupère sa fin. Le code
@@ -68,13 +68,13 @@ augmentée du temps d'observation et des commandes de journalisation.
 \newpage
 \section*{Superviseur de processus -- Choix et limites (2/2)}
 \subsection*{Choix de sécurité et compromis}
-Les variables et chemins sont placés entre guillemets. La commande fille est
+J’ai placé les variables et les chemins entre guillemets. La commande fille est
 choisie dans une liste interne et n'est jamais construite avec eval. Les
 paramètres numériques sont validés ; les intervalles nuls ou supérieurs à
 cinq secondes sont refusés. Le fichier de journal est créé avec noclobber
 pour ne pas fusionner deux exécutions. Les signaux ne nécessitent pas sudo.
 
-Le garde pidfd ajoute un interpréteur Python et rend la solution spécifique
+J’ai utilisé \texttt{verifier\_processus.py} pour l’envoi par pidfd. Ce choix ajoute Python et rend mon script spécifique
 à Linux moderne. Ce choix évite la course entre une dernière vérification
 textuelle du PID et un kill par numéro. La lecture de procfs reste une
 observation momentanée ; une sortie entre deux lectures est un cas normal.
@@ -82,7 +82,7 @@ Le coût de démarrer le garde à chaque inspection est acceptable pour ce
 petit TP, mais serait à amortir dans un service à grande échelle.
 
 \subsection*{Scénarios vérifiés}
-La suite vérifie une fin normale, une mort externe de l'enfant suivie d'une
+J’ai testé une fin normale, une mort externe de l’enfant suivie d’une
 relance, une commande inexistante, les signaux INT et TERM sur le superviseur
 et la limite de redémarrages. Elle exige le nombre exact de lancements et de
 relances dans les cas d'erreur. Les PID des enfants arrêtés ne doivent plus
@@ -95,13 +95,12 @@ Le démarrage normal utilise des durées courtes pour les tests ; la durée de
 surveillance réelle reste configurable et vaut 300 secondes par défaut.
 
 \subsection*{Limites explicites}
-Le prototype supervise un enfant direct connu, pas un arbre arbitraire de
+Mon script supervise un enfant direct connu ; je n’ai pas prévu un arbre arbitraire de
 descendants. Il ne couvre pas un programme se démonisant ou changeant
 d'identité après lancement. SIGKILL reçu par le superviseur ne déclenche
 aucun trap ; il ne promet donc pas de nettoyer dans ce cas. Un enfant bloqué
 en état D ou ignorant TERM peut prolonger wait : aucune escalade automatique
-vers KILL n'est mise en place. Pour ces cas, une supervision par groupes de
-contrôle et un gestionnaire de services constituerait une autre architecture.
+vers KILL n'est mise en place. Pour aller plus loin, j’utiliserais des groupes de contrôle et un gestionnaire de services.
 
 La journalisation passe par tee et n'est pas un journal transactionnel durable :
 une panne de stockage ou de machine exige une gestion d'erreur et de reprise

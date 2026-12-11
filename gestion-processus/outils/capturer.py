@@ -59,7 +59,7 @@ cases={
  '04b':['sleep 300 & cible=$!; pgrep -a sleep | head -n 5','ps aux | grep sleep | head -n 5','kill -TERM "$cible"; wait "$cible"'],
  '05':['nice -n 10 sleep 300 & a=$!; ps -o pid,ni,pri,cmd -p "$a"','renice 15 -p "$a"; ps -o pid,ni,pri,cmd -p "$a"','nice -n 5 sleep 300 & b=$!; ps -o pid,ni,pri,cmd -p "$a","$b"','kill -TERM "$a" "$b"; wait "$a"; wait "$b"'],
  '05b':['python3 outils/demos.py calcul'],
- '06':['chmod +x codes/code_exercice_06_parent.sh','TP_SLEEP_SECONDS=2 codes/code_exercice_06_parent.sh & parent=$!; sleep 0.2; pstree -p "$parent"','ps -o pid,ppid,stat,cmd --ppid "$parent"; wait "$parent"'],
+ '06':['chmod +x codes/parent.sh','TP_SLEEP_SECONDS=2 codes/parent.sh & parent=$!; sleep 0.2; pstree -p "$parent"','ps -o pid,ppid,stat,cmd --ppid "$parent"; wait "$parent"'],
  '07':['ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%cpu | head -n 8','ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%mem | head -n 8'],
  '07b':['sleep 300 & cible=$!; grep -E "^(Name|State|PPid|Threads|VmRSS):" /proc/$cible/status','top -b -n 1 -p "$cible" | head -n 10','kill -TERM "$cible"; wait "$cible"'],
  '09':['sleep 300 & cible=$!; ps -o pid,ppid,stat,cmd -p "$cible"','grep -E "^(Name|State|PPid|Threads):" /proc/$cible/status; tr "\\0" " " < /proc/$cible/cmdline; echo','cat /proc/$cible/stat; kill -TERM "$cible"; wait "$cible"'],
@@ -74,7 +74,7 @@ if index=='02':
     shell.sendline('fg %+');time.sleep(.3);shell.sendcontrol('c');shell.expect(prompt)
     command('kill -TERM "$a"; wait "$a"; jobs -l')
 elif index=='08':
-    shell.sendline('bash codes/code_exercice_08_superviseur.sh')
+    shell.sendline('bash codes/superviseur.sh')
     shell.expect(r'superviseur=(\d+) enfant=(\d+) debut=')
     sup=int(shell.match.group(1));child=int(shell.match.group(2))
     (root/'captures/.superviseur08').write_text(json.dumps({'superviseur':sup,'enfant':child}))

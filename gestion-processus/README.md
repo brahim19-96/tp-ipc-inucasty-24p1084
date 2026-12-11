@@ -25,11 +25,11 @@ l'invite habituelle `adamaabanda@parrot`.
 | 3 - signaux | `kill`, `wait`, `ps`, tableau comparatif dans le rapport | `parrot_03.png` |
 | 4 - filtrage | `pgrep`, `ps -u`, `pkill` limité au groupe du sleep de test | `parrot_04.png`, `parrot_04b.png` |
 | 5 - priorités | `nice`, `renice`, `ps`; calcul borné dans `outils/demos.py` | `parrot_05.png`, `parrot_05b.png` |
-| 6 - parent/enfant | `codes/code_exercice_06_parent.sh` | `parrot_06.png` |
+| 6 - parent/enfant | `codes/parent.sh` | `parrot_06.png` |
 | 7 - diagnostic | Commandes et procédure du rapport | `parrot_07.png`, `parrot_07b.png` |
-| 8 - trap | `codes/code_exercice_08_superviseur.sh` | `parrot_08.png`, `resultats/second_terminal.txt` |
+| 8 - trap | `codes/superviseur.sh` | `parrot_08.png`, `resultats/second_terminal.txt` |
 | 9 - procfs/trace | Commandes du rapport et `resultats/trace.log` | `parrot_09.png`, `parrot_09b.png` |
-| 10 - mini-projet | `codes/code_exercice_10_superviseur_projet.sh`, garde `codes/identite_processus.py` | `parrot_10.png`, `resultats/tests/` |
+| 10 - mini-projet | `codes/surveillance.sh`, garde `codes/verifier_processus.py` | `parrot_10.png`, `resultats/tests/` |
 
 Les captures sont pilotées par `outils/capturer.py` (dépendance : pexpect).
 Il ouvre un Bash interactif et lui transmet les commandes : l'invite et les
@@ -48,9 +48,9 @@ l'interface est indisponible.
 ```sh
 chmod +x codes/*.sh
 python3 test.py
-codes/code_exercice_06_parent.sh
-codes/code_exercice_08_superviseur.sh
-bash codes/code_exercice_10_superviseur_projet.sh \
+codes/parent.sh
+codes/superviseur.sh
+bash codes/surveillance.sh \
   --max-restarts 2 --interval 1 --delay 1 --duration 300 \
   --log resultats/ma_nouvelle_session.log
 ```

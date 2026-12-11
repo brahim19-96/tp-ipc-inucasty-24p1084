@@ -2,9 +2,9 @@
  * Adama Abanda Brahim Arthur - Matricule 24p1084.
  * Les questions théoriques sont traitées dans document/rapport.tex.
  * Le tableau de correspondance du README donne les commandes par question.
- * Ce fichier conserve les commentaires français de l'implémentation testée.
+ * Les commentaires précisent les étapes importantes du programme.
  */
-#include "common.h"
+#include "fonctions.h"
 #include <sched.h>
 #include <stdalign.h>
 #include <stdatomic.h>

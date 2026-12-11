@@ -5,7 +5,7 @@ import shutil
 import zipfile
 
 root=Path(__file__).resolve().parents[1]
-repo=Path(r'C:\Dev\TP_IPC_Depot_24p1084')
+repo=root
 manifest=json.loads((root/'document/correspondance.json').read_text(encoding='utf-8'))
 readme=root/'README.md'
 text=readme.read_text(encoding='utf-8')
@@ -28,8 +28,11 @@ assert 'TOUS LES ESSAIS SONT PASSES' in (root/'resultats/essais.txt').read_text(
 assert len(list((root/'captures').glob('exercice_*.png')))==17
 assert len(list((root/'codes').glob('*.c')))==15
 for src in files:
-    dst=repo/src.relative_to(root);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
-archive=Path(r'C:\Users\GLOBALTECH\Downloads\TP_IPC_LaTeX_Adama_24p1084.zip')
+    dst=repo/src.relative_to(root)
+    if src.resolve()!=dst.resolve():
+        dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
+archive=Path.home()/'Downloads/TP_IPC_Adama_24p1084.zip'
+archive.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
     for src in files:z.write(src,Path('TP_IPC_24p1084')/src.relative_to(root))
 print(f'{len(files)} fichiers de remise ; archive : {archive}')
