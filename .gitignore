@@ -1,0 +1,15 @@
+/bin/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.xdv
+*.tar
+*.tgz
+*.zip
+__pycache__/
+/verification_pdf/
+/captures/.*
+/resultats/captures/log_*/
+/resultats/captures/session.log
