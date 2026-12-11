@@ -1,0 +1,62 @@
+% Rapport réellement compilé avec LaTeX : conserver ce fichier avec le PDF.
+% Les commentaires précédés de % documentent les choix de présentation.
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage[french]{babel}
+\usepackage[margin=22mm]{geometry}
+\usepackage{graphicx,xcolor,booktabs,longtable,listings,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\sloppy
+\definecolor{accent}{RGB}{0,95,100}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small INUCASTY -- GI3 -- IPC}
+\rhead{\small Adama Abanda Brahim Arthur}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\lstset{language=C,basicstyle=\ttfamily\scriptsize,breaklines=true,
+  commentstyle=\color{accent},numbers=left,numberstyle=\tiny,
+  frame=single,showstringspaces=false,columns=fullflexible}
+\newcommand{\preuve}[2]{%
+  % Image brute de l'affichage VirtualBox : aucun terminal n'est redessiné.
+  \begin{center}\includegraphics[width=\linewidth]{../captures/exercice_#1.png}
+  \par\small\textit{#2}\end{center}}
+\begin{document}
+% Note demandée pour le choix de conception de l’exercice 15.
+\section*{Note de conception - 1/2}
+\section*{Serveur de journalisation : protocole et sûreté}
+Objectif : plusieurs applications processus envoient des lignes à un collecteur unique qui ajoute un horodatage et les écrit. Un message contient un identifiant client, un numéro de séquence, une longueur, une date monotone d’émission et 64 ou 4096 octets de charge utile. Le même format est utilisé pour les quatre transports afin que le validateur et les mesures restent comparables.
+
+\subsection*{Architecture retenue}
+Le lanceur crée les ressources avant les clients et utilise fork pour obtenir des applications concurrentes. Le père est le seul écrivain du journal : aucune concurrence sur FILE*. Un FIFO et un socketpair sont réservés à chaque client ; cette séparation permet d’isoler un flux tronqué sans désynchroniser les autres clients. La file POSIX conserve des messages atomiques ; ses limites de capacité et de taille sont vérifiées par mq\_\allowbreak{}open. Le tampon partagé contient 32 cases, un mutex robuste inter-processus et un sémaphore de notification.
+
+\subsection*{Publication et intégrité}
+Le lecteur reconstitue les flux jusqu’à une trame complète ; il ne suppose pas qu’un read corresponde à un write. L’en-tête est validé avant indexation et le contenu attendu est contrôlé octet par octet. Un bitmap détecte doublons et lacunes. Les clients survivants produisent un préfixe contigu de séquences. Dans le tampon partagé, le producteur copie puis incrémente head sous verrou. Si le détenteur meurt avant cette publication, la case n’est pas visible ; le prochain détenteur reçoit EOWNERDEAD, rend le mutex cohérent et réutilise la case. Une notification manquée ne bloque pas le collecteur : son attente sémaphore est temporisée et il réinspecte la file.
+
+\subsection*{Arrêt et nettoyage}
+Le gestionnaire SIGTERM écrit uniquement un drapeau sig\_\allowbreak{}atomic\_\allowbreak{}t. Le flot principal publie stop pour les clients ; ceux qui ont commencé un envoi le terminent. Le collecteur attend tous les clients, vide les canaux, ferme et synchronise le journal, puis ferme les descripteurs et détruit les objets. Les FIFO sont supprimés ; le nom de mqueue est retiré immédiatement après ouverture, les références héritées restant valides. La mémoire anonyme disparaît à la fermeture des mappings. L’arrêt demandé est coopératif ; il ne promet pas une durée bornée face à une erreur permanente du stockage.
+
+\newpage
+\section*{Note de conception - 2/2}
+\section*{Compromis, mesures et choix}
+Les quatre variantes sont conservées à des fins de comparaison. Pour un service local général, je retiendrais une socket UNIX avec cadrage explicite et acquittement : les sockets s’intègrent aux outils habituels, isolent les clients et évoluent vers un véritable serveur acceptant des connexions. socketpair est suffisant ici puisque le sujet l’autorise et que le lanceur connaît tous les clients. Pour des clients démarrés séparément, on remplacerait la création des paires par bind/listen/accept, sans changer le format des messages.
+
+\begin{center}\small\begin{tabular}{p{28mm}p{52mm}p{65mm}}\toprule
+Transport & Avantage principal & Coût ou limite\\
+FIFO par client & Simple, isolation des flux tronqués & Plusieurs chemins et descripteurs ; framing requis\\
+Socketpair UNIX & Duplex, isolement, bonne base de protocole & Framing et gestion de fin de connexion\\
+Mqueue POSIX & Frontières de messages et atomicité & Quotas noyau, capacité limitée, portabilité\\
+SHM + sémaphore & Copies réduites, contrôle du tampon & Récupération et publication plus complexes\\
+\bottomrule\end{tabular}\end{center}
+\subsection*{Interprétation des performances}
+Le CSV couvre 24 configurations : quatre transports, trois nombres de clients, deux tailles. Les courbes montrent les débits observés dans cette VM, avec journalisation réelle ; elles ne mesurent pas le transport seul. La contre-pression, la capacité de file, la visite des canaux, les copies et l’ordonnancement se combinent. Le p99 est particulièrement sensible aux pauses de la VM et à la petite taille d’échantillon. Pour une décision de production, il faut répéter, échauffer les chemins, isoler les CPU, mesurer des intervalles de confiance et inclure la politique de durabilité.
+
+\subsection*{Portée de la robustesse}
+Les tests normaux exigent tous les messages, sans doublon. Les tests crash exigent que les autres clients poursuivent malgré une trame interrompue, une mort entre deux messages ou un propriétaire de mutex mort avant publication. SIGTERM doit drainer les envois terminés. Une panne du collecteur ou de la machine exige un journal de reprise durable et des acquittements ; ces fonctions ne sont pas implémentées ici. De même, une mort entre transfert accepté et mise à jour du compteur de contrôle crée une ambiguïté : un protocole exactement-une-fois demanderait un identifiant durable, un acquittement et une déduplication après rejeu. Le prototype assure le périmètre testé et expose ces limites au lieu de les masquer.
+
+\end{document}

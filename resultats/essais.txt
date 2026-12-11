@@ -1,0 +1,371 @@
+$ make -j2
+make: Rien à faire pour « all ».
+  code= 0
+$ bin/ex01
+Je suis le pere, PID = 9682, fils=9683
+Je suis le fils, PID = 9683, PPID = 9682
+code du fils = 42
+  code= 0
+$ bin/ex01 trois
+Je suis le pere, PID = 9684, fils=9685
+Je suis le fils, PID = 9685, PPID = 9684
+code du fils = 42
+Je suis le pere, PID = 9684, fils=9686
+Je suis le fils, PID = 9686, PPID = 9684
+code du fils = 42
+Je suis le pere, PID = 9684, fils=9687
+Je suis le fils, PID = 9687, PPID = 9684
+code du fils = 42
+  code= 0
+$ bin/ex01 arbre
+tour=0 pid=9688 ppid=9680 fils_cree=9689
+tour=1 pid=9688 ppid=9680 fils_cree=9690
+tour=1 pid=9690 ppid=9688 fils_cree=0
+tour=2 pid=9690 ppid=9688 fils_cree=9692
+tour=0 pid=9689 ppid=9688 fils_cree=0
+tour=2 pid=9691 ppid=9688 fils_cree=0
+tour=1 pid=9689 ppid=9688 fils_cree=9693
+tour=1 pid=9693 ppid=9689 fils_cree=0
+tour=2 pid=9689 ppid=9688 fils_cree=9694
+tour=2 pid=9693 ppid=9689 fils_cree=9695
+tour=2 pid=9692 ppid=9690 fils_cree=0
+tour=2 pid=9694 ppid=9689 fils_cree=0
+tour=2 pid=9695 ppid=9693 fils_cree=0
+tour=2 pid=9688 ppid=9680 fils_cree=9691
+  code= 0
+$ bin/ex01 zombie
+Je suis le pere, PID = 9696, fils=9697
+Je suis le fils, PID = 9697, PPID = 9696
+    PID    PPID STAT COMMAND
+   9697    9696 Z+   ex01
+code du fils = 42
+  code= 0
+$ bin/ex02
+BONJOUR IPC
+  code= 0
+$ bin/ex02
+  code= 0
+$ timeout 2 bin/ex02 sans-fermeture
+TEST
+ Tube garde ouvert : blocage volontaire, utiliser timeout.
+ code= 124
+SIGINT : Ctrl+C intercepte
+
+$ bin/ex03
+SIGUSR1 recu : 1
+SIGUSR1 recu : 2
+SIGUSR1 recu : 3
+SIGUSR1 recu : 4
+SIGUSR1 recu : 5
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=101804 attendu=400000 secondes=0.268869
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=101610 attendu=400000 secondes=0.251367
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=139238 attendu=400000 secondes=0.151556
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=119562 attendu=400000 secondes=0.352052
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=100112 attendu=400000 secondes=0.226540
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=98043 attendu=400000 secondes=0.233185
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=101195 attendu=400000 secondes=0.275000
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=95435 attendu=400000 secondes=0.256026
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=139581 attendu=400000 secondes=0.130262
+  code= 0
+$ bin/ex04_06_08 processus course
+processus course bloc=1 compteur=97510 attendu=400000 secondes=0.237260
+  code= 0
+$ bin/ex04_06_08 processus protege 1
+processus protege bloc=1 compteur=400000 attendu=400000 secondes=0.095937
+  code= 0
+$ bin/ex04_06_08 processus protege 1
+processus protege bloc=1 compteur=400000 attendu=400000 secondes=0.103396
+  code= 0
+$ bin/ex04_06_08 processus protege 1
+processus protege bloc=1 compteur=400000 attendu=400000 secondes=0.125044
+  code= 0
+$ bin/ex04_06_08 processus protege 1000
+processus protege bloc=1000 compteur=400000 attendu=400000 secondes=0.012183
+  code= 0
+$ bin/ex04_06_08 processus protege 1000
+processus protege bloc=1000 compteur=400000 attendu=400000 secondes=0.004501
+  code= 0
+$ bin/ex04_06_08 processus protege 1000
+processus protege bloc=1000 compteur=400000 attendu=400000 secondes=0.006535
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=100597 attendu=400000 secondes=0.204615
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=101683 attendu=400000 secondes=0.233852
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=106813 attendu=400000 secondes=0.304637
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=99984 attendu=400000 secondes=0.213353
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=99409 attendu=400000 secondes=0.224298
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=105852 attendu=400000 secondes=0.235349
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=102716 attendu=400000 secondes=0.265073
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=102373 attendu=400000 secondes=0.241231
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=104252 attendu=400000 secondes=0.218664
+  code= 0
+$ bin/ex04_06_08 threads course
+threads course bloc=1 compteur=122221 attendu=400000 secondes=0.222195
+  code= 0
+$ bin/ex04_06_08 threads protege 1
+threads protege bloc=1 compteur=400000 attendu=400000 secondes=0.017490
+  code= 0
+$ bin/ex04_06_08 threads protege 1
+threads protege bloc=1 compteur=400000 attendu=400000 secondes=0.043109
+  code= 0
+$ bin/ex04_06_08 threads protege 1
+threads protege bloc=1 compteur=400000 attendu=400000 secondes=0.023830
+  code= 0
+$ bin/ex04_06_08 threads protege 1000
+threads protege bloc=1000 compteur=400000 attendu=400000 secondes=0.004824
+  code= 0
+$ bin/ex04_06_08 threads protege 1000
+threads protege bloc=1000 compteur=400000 attendu=400000 secondes=0.002046
+  code= 0
+$ bin/ex04_06_08 threads protege 1000
+threads protege bloc=1000 compteur=400000 attendu=400000 secondes=0.002448
+  code= 0
+$ bin/ex05 creer /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/essai.fifo
+  code= 0
+$ bin/ex05 nonblock /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/essai.fifo
+ENXIO : aucun lecteur, pas de blocage.
+  code= 0
+$ timeout 1 bin/ex05 emetteur /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/essai.fifo
+  code= 124
+$ bin/ex05 emetteur /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/essai.fifo
+  code= 0
+FIFO reception : Bonjour
+Deuxieme ligne
+
+FIFO duplex : aller/retour/quit OK
+$ top -b -n 2 -d 0.2 -p 9900
+top - 11:29:08 up  2:10,  3 users,  load average: 6,42, 13,82, 8,46
+Tâches:   1 total,   1 en cours,   0 en veille,   0 arrêté,   0 zombie
+%Cpu(s): 41,2 ut,  0,0 sy,  0,0 ni, 52,9 id,  5,9 wa,  0,0 hi,  0,0 si,  0,0 st 
+MiB Mem :   3916,4 total,    299,9 libr,   2891,9 util,   1041,3 tamp/cache     
+MiB Éch :      0,0 total,      0,0 libr,      0,0 util.   1024,4 dispo Mem 
+
+    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.
+   9900 adamaab+  20   0    2564   1492   1388 R  90,9   0,0   0:01.20 ex07
+
+top - 11:29:09 up  2:10,  3 users,  load average: 6,42, 13,82, 8,46
+Tâches:   1 total,   1 en cours,   0 en veille,   0 arrêté,   0 zombie
+%Cpu(s): 39,1 ut,  0,0 sy,  0,0 ni, 60,9 id,  0,0 wa,  0,0 hi,  0,0 si,  0,0 st 
+MiB Mem :   3916,4 total,    299,9 libr,   2891,9 util,   1041,3 tamp/cache     
+MiB Éch :      0,0 total,      0,0 libr,      0,0 util.   1024,4 dispo Mem 
+
+    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.
+   9900 adamaab+  20   0    2564   1492   1388 R  95,2   0,0   0:01.40 ex07
+  code= 0
+$ bin/ex07 client actif /ipc_24p1084_test_9680_actif Message IPC
+  code= 0
+SHM actif message=Message IPC temps=1.440096 cpu=1.417503
+
+$ top -b -n 2 -d 0.2 -p 9904
+top - 11:29:10 up  2:10,  3 users,  load average: 6,42, 13,82, 8,46
+Tâches:   1 total,   0 en cours,   1 en veille,   0 arrêté,   0 zombie
+%Cpu(s):  5,3 ut,  0,0 sy,  0,0 ni, 94,7 id,  0,0 wa,  0,0 hi,  0,0 si,  0,0 st 
+MiB Mem :   3916,4 total,    298,1 libr,   2893,7 util,   1041,4 tamp/cache     
+MiB Éch :      0,0 total,      0,0 libr,      0,0 util.   1022,7 dispo Mem 
+
+    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.
+   9904 adamaab+  20   0    2564   1508   1404 S   0,0   0,0   0:00.00 ex07
+
+top - 11:29:10 up  2:10,  3 users,  load average: 6,42, 13,82, 8,46
+Tâches:   1 total,   0 en cours,   1 en veille,   0 arrêté,   0 zombie
+%Cpu(s):  0,0 ut,  1,7 sy,  0,0 ni, 98,3 id,  0,0 wa,  0,0 hi,  0,0 si,  0,0 st 
+MiB Mem :   3916,4 total,    298,1 libr,   2893,7 util,   1041,4 tamp/cache     
+MiB Éch :      0,0 total,      0,0 libr,      0,0 util.   1022,7 dispo Mem 
+
+    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.
+   9904 adamaab+  20   0    2564   1508   1404 S   0,0   0,0   0:00.00 ex07
+  code= 0
+$ bin/ex07 client sem /ipc_24p1084_test_9680_sem Message IPC
+  code= 0
+SHM sem message=Message IPC temps=1.453330 cpu=0.000022
+
+$ bin/ex09 threads
+threads P=3 C=2 N=5 elements=10000 somme=49995000 integrite=OK secondes=0.065897
+  code= 0
+$ bin/ex09 processus
+processus P=3 C=2 N=5 elements=10000 somme=49995000 integrite=OK secondes=0.030698
+  code= 0
+$ bin/ex10 famine
+lecteurs passes devant redacteur=100 redacteur termine=0
+Redacteur libere apres depart du dernier lecteur.
+  code= 0
+$ bin/ex10 lecteurs
+politique=priorite_lecteurs lectures=90000 ecritures=10000 secondes=0.018171 debit=5503347.74
+  code= 0
+$ bin/ex10 equitable
+politique=tourniquet lectures=90000 ecritures=10000 secondes=0.066390 debit=1506247.02
+  code= 0
+$ timeout 2 bin/ex11 0
+Interblocage volontaire : chacun tient sa gauche ; utiliser timeout.
+  code= 124
+$ bin/ex11 1
+mode=1 philosophe=0 repas=1000 attente_max_ms=0.007
+mode=1 philosophe=1 repas=1000 attente_max_ms=0.002
+mode=1 philosophe=2 repas=1000 attente_max_ms=0.001
+mode=1 philosophe=3 repas=1000 attente_max_ms=0.937
+mode=1 philosophe=4 repas=1000 attente_max_ms=0.405
+  code= 0
+$ bin/ex11 2
+mode=2 philosophe=0 repas=1000 attente_max_ms=0.513
+mode=2 philosophe=1 repas=1000 attente_max_ms=0.006
+mode=2 philosophe=2 repas=1000 attente_max_ms=0.000
+mode=2 philosophe=3 repas=1000 attente_max_ms=0.000
+mode=2 philosophe=4 repas=1000 attente_max_ms=0.009
+  code= 0
+$ bin/ex12
+barriere=generation threads=4 tours=1000 controle=OK secondes=0.070933
+  code= 0
+$ bin/ex12 native
+barriere=native threads=4 tours=1000 controle=OK secondes=0.057236
+  code= 0
+$ bin/ex13 ordinaire
+mutex ordinaire : ETIMEDOUT (verrou reste pris)
+  code= 0
+$ bin/ex13 robuste
+EOWNERDEAD : restauration balance=100, consistent puis unlock : OK
+  code= 0
+$ bin/ex14 100000000
+SPSC elements=100000000 integrite=OK secondes=0.630021 debit=158724867.40
+  code= 0
+$ bin/ex15 fifo 1 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_1_64 normal
+fifo,1,64,normal,500,0.005454,91674.93,1263.793,1417.848,0
+  code= 0
+$ bin/ex15 fifo 1 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_1_4096 normal
+fifo,1,4096,normal,500,0.058922,8485.80,352.717,27378.007,0
+  code= 0
+$ bin/ex15 fifo 4 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_4_64 normal
+fifo,4,64,normal,2000,0.013461,148572.21,4360.017,9129.179,0
+  code= 0
+$ bin/ex15 fifo 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_4_4096 normal
+fifo,4,4096,normal,2000,0.111000,18018.06,324.181,26093.421,0
+  code= 0
+$ bin/ex15 fifo 16 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_16_64 normal
+fifo,16,64,normal,8000,0.040193,199038.51,19964.111,32066.973,0
+  code= 0
+$ bin/ex15 fifo 16 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_16_4096 normal
+fifo,16,4096,normal,8000,0.262008,30533.43,245.372,62082.596,0
+  code= 0
+$ bin/ex15 fifo 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_crash crash
+fifo,4,4096,crash,1750,0.069995,25001.79,240.795,18180.860,0
+ flux client 0 tronque : 7 octets rejetes
+ code= 0
+$ bin/ex15 fifo 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_fifo_term term
+fifo,4,4096,term,44,0.004940,8906.13,1793.204,2913.771,0
+  code= 0
+$ bin/ex15 unix 1 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_1_64 normal
+unix,1,64,normal,500,0.002234,223861.38,388.866,520.245,0
+  code= 0
+$ bin/ex15 unix 1 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_1_4096 normal
+unix,1,4096,normal,500,0.012357,40462.60,322.515,1726.662,0
+  code= 0
+$ bin/ex15 unix 4 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_4_64 normal
+unix,4,64,normal,2000,0.008042,248693.37,1260.451,5474.255,0
+  code= 0
+$ bin/ex15 unix 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_4_4096 normal
+unix,4,4096,normal,2000,0.036383,54971.27,313.317,19472.122,0
+  code= 0
+$ bin/ex15 unix 16 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_16_64 normal
+unix,16,64,normal,8000,0.086916,92042.84,15045.112,71848.614,0
+  code= 0
+$ bin/ex15 unix 16 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_16_4096 normal
+unix,16,4096,normal,8000,0.172492,46379.00,447.556,109115.595,0
+  code= 0
+$ bin/ex15 unix 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_crash crash
+unix,4,4096,crash,1750,0.067117,26073.98,622.806,39128.205,0
+ flux client 0 tronque : 7 octets rejetes
+ code= 0
+$ bin/ex15 unix 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_unix_term term
+unix,4,4096,term,180,0.009118,19740.93,3007.097,5841.772,0
+  code= 0
+$ bin/ex15 mq 1 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_1_64 normal
+mq,1,64,normal,500,0.034316,14570.45,389.362,1314.916,0
+  code= 0
+$ bin/ex15 mq 1 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_1_4096 normal
+mq,1,4096,normal,500,0.037548,13316.35,342.738,1219.608,0
+  code= 0
+$ bin/ex15 mq 4 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_4_64 normal
+mq,4,64,normal,2000,0.090181,22177.74,260.873,2834.190,0
+  code= 0
+$ bin/ex15 mq 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_4_4096 normal
+mq,4,4096,normal,2000,0.104933,19059.87,254.948,4247.913,0
+  code= 0
+$ bin/ex15 mq 16 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_16_64 normal
+mq,16,64,normal,8000,0.293215,27283.77,338.146,7136.495,0
+  code= 0
+$ bin/ex15 mq 16 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_16_4096 normal
+mq,16,4096,normal,8000,0.594240,13462.58,818.861,10853.032,0
+  code= 0
+$ bin/ex15 mq 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_crash crash
+mq,4,4096,crash,1750,0.114942,15225.02,261.029,3406.378,0
+  code= 0
+$ bin/ex15 mq 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_mq_term term
+mq,4,4096,term,22,0.002971,7405.48,767.028,1645.105,0
+  code= 0
+$ bin/ex15 shm 1 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_1_64 normal
+shm,1,64,normal,500,0.015118,33073.29,150.865,888.968,0
+  code= 0
+$ bin/ex15 shm 1 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_1_4096 normal
+shm,1,4096,normal,500,0.018085,27646.78,353.477,1654.456,0
+  code= 0
+$ bin/ex15 shm 4 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_4_64 normal
+shm,4,64,normal,2000,0.034292,58321.98,153.225,1937.276,0
+  code= 0
+$ bin/ex15 shm 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_4_4096 normal
+shm,4,4096,normal,2000,0.078374,25518.77,506.965,3699.577,0
+  code= 0
+$ bin/ex15 shm 16 64 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_16_64 normal
+shm,16,64,normal,8000,0.225689,35447.08,551.923,8140.727,0
+  code= 0
+$ bin/ex15 shm 16 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_16_4096 normal
+shm,16,4096,normal,8000,0.381584,20965.22,454.792,15086.151,0
+  code= 0
+$ bin/ex15 shm 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_crash crash
+shm,4,4096,crash,1750,0.077549,22566.51,410.813,4716.487,0
+  code= 0
+$ bin/ex15 shm 4 4096 500 /home/adamaabanda/TP_IPC_LaTeX_24p1084/resultats/log_shm_term term
+shm,4,4096,term,41,0.003032,13522.03,662.458,2462.016,0
+  code= 0
+Ressources après essais :
+$ sh -c ls /dev/shm | grep ipc_24p1084 || true
+  code= 0
+$ sh -c ls /dev/mqueue | grep ipc_24p1084 || true
+  code= 0
+$ bin/ex14 0
+  code= 2
+$ bin/ex15 fifo 0 64 500 invalide normal
+  code= 2
+TOUS LES ESSAIS SONT PASSES

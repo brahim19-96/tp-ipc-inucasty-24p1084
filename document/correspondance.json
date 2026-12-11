@@ -1,0 +1,62 @@
+{
+  "1": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_01.c",
+    "questions": 4
+  },
+  "2": {
+    "source": "codes/code_questions_01_02_03_fiche_IPC_exercice_02.c",
+    "questions": 3
+  },
+  "3": {
+    "source": "codes/code_questions_01_02_03_fiche_IPC_exercice_03.c",
+    "questions": 3
+  },
+  "4": {
+    "source": "codes/code_questions_01_02_03_fiche_IPC_exercice_04.c",
+    "questions": 3
+  },
+  "5": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_05.c",
+    "questions": 4
+  },
+  "6": {
+    "source": "codes/code_questions_01_02_03_fiche_IPC_exercice_06.c",
+    "questions": 3
+  },
+  "7": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_07.c",
+    "questions": 4
+  },
+  "8": {
+    "source": "codes/code_questions_01_02_03_fiche_IPC_exercice_08.c",
+    "questions": 3
+  },
+  "9": {
+    "source": "codes/code_questions_01_02_03_fiche_IPC_exercice_09.c",
+    "questions": 3
+  },
+  "10": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_10.c",
+    "questions": 4
+  },
+  "11": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_11.c",
+    "questions": 4
+  },
+  "12": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_12.c",
+    "questions": 4
+  },
+  "13": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_13.c",
+    "questions": 4
+  },
+  "14": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_14.c",
+    "questions": 4
+  },
+  "15": {
+    "source": "codes/code_questions_01_02_03_04_fiche_IPC_exercice_15.c",
+    "questions": 4
+  }
+}
