@@ -1,0 +1,3 @@
+    PID    PPID STAT COMMAND
+  16874   16845 S+   bash codes/code_exercice_08_superviseur.sh
+Seconde session SSH : kill -TERM 16874

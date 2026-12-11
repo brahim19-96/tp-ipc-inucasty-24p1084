@@ -1,0 +1,14 @@
+TP Gestion des processus - Adama Abanda Brahim Arthur - 24p1084
+Environnement : Parrot OS, compte adamaabanda, sans sudo.
+1. Lire les dix exercices et les huit questions de synthèse.
+2. Écrire les scénarios de tests des scripts : parent, trap, mini-superviseur.
+3. Implémenter les scripts Bash commentés et la vérification Linux par pidfd.
+4. Exécuter les tests et les manipulations interactives dans Parrot.
+5. Capturer le bureau et Konsole avec l'invite Parrot habituelle, sans VS Code.
+6. Compiler le rapport LaTeX et la note d'architecture de deux pages,
+   inspecter toutes les pages, préparer l'archive et publier dans un dossier
+   gestion-processus du dépôt public déjà autorisé.
+
+Choix : scripts Bash pour suivre l'énoncé ; aide Python standard Linux pour
+attacher les signaux à un pidfd et vérifier PID, PPID et date de création.
+Pas de processus système signalé, pas de nice négatif, pas de charge illimitée.

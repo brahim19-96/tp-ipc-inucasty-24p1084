@@ -1,0 +1,276 @@
+% Document LaTeX du TP Gestion des processus sous Linux.
+% Les commentaires % expliquent la fabrication du compte rendu.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,
+ ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage[french]{babel}
+\usepackage[margin=22mm]{geometry}
+\usepackage{graphicx,xcolor,booktabs,longtable,listings,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\emergencystretch=3em\sloppy
+\definecolor{accent}{RGB}{0,95,100}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small GI3 -- Gestion des processus Linux}
+\rhead{\small Adama Abanda Brahim Arthur}
+\cfoot{\thepage}\setlength{\headheight}{14pt}
+\lstset{language=bash,basicstyle=\ttfamily\scriptsize,breaklines=true,
+ frame=single,commentstyle=\color{accent},showstringspaces=false,columns=fullflexible}
+\newcommand{\capture}[2]{%
+ % Image de la VM : bureau, Konsole et invite Bash d'origine conservés.
+ \begin{center}\includegraphics[width=\linewidth]{../captures/parrot_#1.png}
+ \par\small\textit{#2}\end{center}}
+\begin{document}
+\pagenumbering{roman}
+\begin{titlepage}\centering\vspace*{18mm}
+{\Large Travaux pratiques -- GI3\par}
+\vspace{22mm}{\Huge\bfseries Gestion des processus\par}
+\vspace{6mm}{\LARGE sous Linux -- Parrot OS\par}
+\vspace{25mm}{\Large\bfseries Adama Abanda Brahim Arthur\par}
+\vspace{5mm}{\large Matricule : 24p1084\par}
+\vfill Scripts commentés, essais et captures authentiques\\
+Compte Linux : \texttt{adamaabanda}\\
+Préparation du rendu : 11 décembre 2026
+\end{titlepage}\tableofcontents\clearpage\pagenumbering{arabic}
+% L'environnement est établi par les commandes de la VM, pas par Windows.
+\section*{Environnement et méthode}\addcontentsline{toc}{section}{Environnement et méthode}
+Les manipulations ont été réalisées dans la VM Parrot Security 7.4 (echo),
+avec le noyau Linux 7.1.13+parrot7-amd64 et le compte utilisateur
+\texttt{adamaabanda}. Le travail est enregistré dans \path{~/tp-processus}.
+La fiche est suivie dans l'ordre de ses dix blocs d'exercices.
+
+Les captures montrent le bureau Linux et un vrai Bash interactif dans Konsole.
+L'invite habituelle \texttt{adamaabanda@parrot} est conservée. Chaque image
+affiche le nom complet et le résultat de la lecture de \path{/etc/os-release}.
+Les commandes et sorties sont également enregistrées dans les transcriptions.
+L'horloge de la VM indique le 9 décembre pendant cette séance ; elle est
+reproduite telle quelle et ne constitue pas la date de remise.
+
+Les processus de test sont créés par la séance. Les commandes ne nécessitent
+ni sudo ni nice négatif. Les tâches longues sont arrêtées puis attendues.
+Un calcul optionnel est limité à une seconde. Les scripts de supervision
+utilisent Bash et une aide Python standard pour les pidfd Linux.
+
+\textbf{Dépôt :} \url{https://github.com/brahim19-96/tp-ipc-inucasty-24p1084/tree/main/gestion-processus}.
+\textbf{Validation :} \texttt{python3 test.py} dans le dossier du TP.
+\capture{00}{Distribution, noyau, utilisateur et outils réellement présents dans Parrot.}
+
+% Exercice 01 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Découvrir les processus}
+\textbf{Objectif.} Identifier les processus, leur filiation et leur état avec ps, pstree et top.
+
+\textbf{Commandes et résultat observé.} ps sans option montre les processus sélectionnés pour le terminal courant. La commande ps -eo pid,ppid,user,stat,\%cpu,\%mem,comm ajoute la filiation, le propriétaire, l’état et les indicateurs de ressources. La capture en montre un extrait limité avec head pour conserver une image lisible. ps -ef --forest et pstree -p rendent la hiérarchie visible. top a également été ouvert en mode interactif puis quitté avec q ; son mode batch fournit une transcription figée.
+
+\textbf{Interprétation et commentaire.} Le PID identifie une instance de processus ; le PPID désigne son parent. Pour le sleep de test, le PPID correspond au Bash qui l’a lancé. STAT commence notamment par R (prêt/en cours), S (attente interruptible), D (attente non interruptible), T (arrêté) ou Z (terminé, statut non récolté). Des suffixes complètent l’état : + indique le groupe de premier plan, s un chef de session. Les valeurs de PID sont propres à la séance et ne doivent pas être recopiées aveuglément lors d’une nouvelle exécution.
+\capture{01}{Exercice 1 : exécution réelle dans Parrot OS.}
+
+% Exercice 02 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Avant-plan, arrière-plan et jobs du shell}
+\textbf{Objectif.} Contrôler des travaux avec Ctrl+C, Ctrl+Z, jobs, bg et fg.
+
+\textbf{Commandes et résultat observé.} sleep 120 est lancé au premier plan, puis Ctrl+C provoque son interruption. sleep 300 \& rend immédiatement la main et le shell affiche un numéro de travail et un PID. Un second sleep 400 est suspendu par Ctrl+Z ; jobs -l confirme l’état arrêté. bg \%+ reprend le travail courant en arrière-plan ; fg \%+ le ramène au premier plan, où Ctrl+C l’interrompt. Le sleep resté en arrière-plan est ensuite terminé explicitement et attendu.
+
+\textbf{Interprétation et commentaire.} Un numéro de job, tel que \%1 ou \%+, appartient à la table de travaux d’un Bash donné. Un job peut regrouper plusieurs processus d’un pipeline. Un PID est un identifiant du noyau, utilisable depuis une autre session selon les permissions. Les touches du terminal agissent sur le groupe de processus au premier plan : Ctrl+C envoie SIGINT, tandis que Ctrl+Z envoie SIGTSTP. Suspendre un job ne libère pas ses ressources et ne le termine pas.
+\capture{02}{Exercice 2 : exécution réelle dans Parrot OS.}
+
+% Exercice 03 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Signaux et terminaison contrôlée}
+\textbf{Objectif.} Observer SIGTERM, SIGSTOP et SIGCONT et vérifier chaque changement.
+
+\textbf{Commandes et résultat observé.} Un sleep 600 est identifié par son PID avant kill -TERM. wait récupère son statut ; ps -p ne trouve ensuite plus ce processus et renvoie 1. Un nouveau sleep est arrêté avec SIGSTOP : ps montre T. Après SIGCONT, il reprend son attente et l’état observé revient normalement à S. Il est finalement arrêté avec SIGTERM puis récolté avec wait. Le code Bash 143 correspond ici à 128 + 15, donc à une terminaison par SIGTERM.
+
+\textbf{Interprétation et commentaire.} SIGTERM laisse au programme la possibilité d’intercepter la demande et d’effectuer son nettoyage. SIGKILL ne permet aucun gestionnaire : il empêche les fermetures et sauvegardes réalisées par le programme lui-même. Il ne constitue donc pas le premier choix. SIGSTOP et SIGKILL ne peuvent être ni interceptés ni ignorés. SIGCONT reprend un processus arrêté ; il peut également être traité par un gestionnaire.
+\capture{03}{Exercice 3 : exécution réelle dans Parrot OS.}
+
+% Exercice 04 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Recherche et filtrage}
+\textbf{Objectif.} Rechercher un processus et limiter précisément la portée d’un arrêt.
+
+\textbf{Commandes et résultat observé.} pgrep -a recherche une expression sur le nom de processus et affiche sa ligne de commande ; pgrep -f porterait la recherche sur toute la ligne de commande. Les motifs ssh, bash et sleep sont consultés, puis ps -u sélectionne le compte courant. ps -o pid,ppid,pgid,stat,etime,\%cpu,\%mem,cmd -p examine le sleep créé pour l’essai. Le groupe de ce job interactif ne contient que ce sleep : pgrep -g PID -x sleep vérifie ce périmètre avant pkill -TERM -g PID -x sleep.
+
+\textbf{Interprétation et commentaire.} ps aux | grep sleep peut aussi afficher grep sleep lui-même, car les arguments de grep contiennent le motif recherché. Un motif tel que sleep, sans autre restriction, pourrait sélectionner d’autres travaux de l’utilisateur. Le TP n’utilise donc pas pkill sleep de manière globale. Pour les scripts de supervision, l’identité conservée et un pidfd remplacent entièrement les recherches par nom. Un résultat pgrep est une observation momentanée, pas une autorisation durable de signaler ce PID.
+\capture{04}{Exercice 4 : exécution réelle dans Parrot OS.}
+
+% Exercice 05 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Priorités et consommation CPU}
+\textbf{Objectif.} Comparer NI et PRI, puis observer une charge de calcul bornée.
+
+\textbf{Commandes et résultat observé.} nice -n 10 sleep 300 démarre un processus avec NI=10. renice 15 -p PID porte cette valeur à 15 ; ps permet de vérifier la modification. Un second sleep démarre avec NI=5 pour comparer directement les valeurs. Ces processus passent surtout leur temps endormis : cet essai vérifie les paramètres de priorité, sans prétendre mesurer un partage CPU significatif entre eux. Une boucle de calcul distincte est limitée à une seconde et observée avec top.
+
+\textbf{Interprétation et commentaire.} Augmenter la valeur nice réduit généralement le poids d’ordonnancement CPU d’une tâche ordinaire. Ce n’est pas une priorité absolue et PRI est une représentation fournie par ps. La politique d’ordonnancement, le nombre de cœurs, les groupes de contrôle, les entrées-sorties et la contention influencent le résultat. Sur plusieurs cœurs disponibles, deux tâches peuvent progresser simultanément. Aucune valeur nice négative et aucun privilège administrateur ne sont nécessaires ici.
+\capture{05}{Exercice 5 : exécution réelle dans Parrot OS.}
+
+% Exercice 06 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Relation parent-enfant et zombies}
+\textbf{Objectif.} Exécuter parent.sh, observer son enfant et comprendre wait.
+
+\textbf{Commandes et résultat observé.} Le script code\_\allowbreak{}exercice\_\allowbreak{}06\_\allowbreak{}parent.sh lance sleep, conserve \$!, affiche \$\$ et le PID enfant puis appelle wait sur cet enfant. chmod +x permet de l’exécuter directement. Pour une capture brève, TP\_\allowbreak{}SLEEP\_\allowbreak{}SECONDS=2 remplace le délai normal de 60 secondes ; la relation parent-enfant et l’appel wait sont inchangés. pstree et ps --ppid montrent le sleep rattaché au Bash du script. La sortie finale indique le statut récupéré par wait.
+
+\textbf{Interprétation et commentaire.} wait attend un enfant dont le shell connaît le statut et le récolte. Sans récolte, un enfant terminé peut rester zombie : son espace d’exécution est libéré mais le noyau conserve son PID et son statut de sortie pour le parent. Un zombie ne s’élimine pas en lui envoyant SIGKILL : le parent doit récupérer son statut. Si le parent disparaît avant un enfant encore actif, celui-ci est normalement adopté par un sous-récolteur ou par le processus init de son espace de PID. Aucun zombie n’est créé volontairement dans ce TP.
+\capture{06}{Exercice 6 : exécution réelle dans Parrot OS.}
+
+% Exercice 07 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Surveillance et diagnostic des ressources}
+\textbf{Objectif.} Repérer les consommateurs et relier ps, top et /proc à un diagnostic.
+
+\textbf{Commandes et résultat observé.} Les classements ps --sort=-\%cpu et ps --sort=-\%mem donnent des candidats à examiner ; head limite l’affichage. Les pourcentages sont des indicateurs dépendant de l’outil et de sa fenêtre de mesure : \%CPU de ps est notamment une moyenne sur la vie du processus, tandis que top peut suivre des intervalles. Le sleep de laboratoire sert de cible maîtrisée pour top -p et /proc/PID/status. Name, State, PPid, Threads et VmRSS sont relevés sur ce seul processus.
+
+\textbf{Interprétation et commentaire.} Un sleep en état S et consommant peu de CPU attend normalement une échéance : cette observation ne justifie pas de le considérer défaillant. Un processus coûteux repéré dans un classement doit être identifié, replacé dans son contexte et observé dans le temps avant toute action. Le TP ne signale aucun processus système ou appartenant à un autre travail. La procédure reproductible de diagnostic et ses limites figurent après les exercices.
+\capture{07}{Exercice 7 : exécution réelle dans Parrot OS.}
+
+% Exercice 08 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Supervision avec trap}
+\textbf{Objectif.} Intercepter INT/TERM, terminer son enfant et empêcher les orphelins.
+
+\textbf{Commandes et résultat observé.} Le script code\_\allowbreak{}exercice\_\allowbreak{}08\_\allowbreak{}superviseur.sh installe les traps avant le lancement, mémorise le PID de sleep et sa date de création, puis l’attend. Un signal reçu pendant le démarrage est mémorisé jusqu’à l’enregistrement de l’enfant. Le nettoyage devient non réentrant, vérifie UID, PPID et starttime, reprend si nécessaire l’enfant par CONT, envoie TERM par pidfd, puis appelle wait. Si l’enfant a déjà disparu, aucune autre cible n’est choisie.
+
+\textbf{Interprétation et commentaire.} Le test visuel exécute le script dans Konsole ; SIGTERM est envoyé depuis la seconde session SSH après identification du superviseur et de son enfant. ps confirme ensuite leur disparition. La suite automatique vérifie également SIGINT, la fin naturelle d’un enfant de durée nulle et le refus d’un PPID ou d’un starttime incorrect. Les sorties prévues sont 130 après INT, 143 après TERM et le statut de l’enfant lors d’une fin naturelle. Tous les chemins, variables et PID sont placés entre guillemets.
+\capture{08}{Exercice 8 : exécution réelle dans Parrot OS.}
+
+% Exercice 09 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Étude de /proc et traçage système}
+\textbf{Objectif.} Comparer les informations du noyau et identifier création, exécution et attente.
+
+\textbf{Commandes et résultat observé.} Un sleep de test est examiné par ps et par /proc/PID/status : le PPid et l’état décrivent la même instance, à des instants voisins. /proc/PID/cmdline contient des arguments séparés par des octets nuls ; tr les rend lisibles. /proc/PID/stat est une ligne de champs ordonnés : PID, comm, état et PPID au début, starttime au champ 22. La présence d’espaces dans comm interdit de découper naïvement toute cette ligne sur les espaces.
+
+\textbf{Interprétation et commentaire.} strace -f -o resultats/trace.log sh -c "sleep 1" trace le shell et sa descendance. execve charge un nouveau programme dans un processus ; clone ou fork crée une nouvelle tâche ; wait4/waitid récupère un statut de terminaison ; exit\_\allowbreak{}group termine le processus. Le shell peut optimiser l’exécution et les noms exacts dépendent de l’architecture : il faut commenter la trace réellement observée. Les permissions et les paramètres du noyau limitent l’observation, et le traçage ajoute un coût. Une entrée /proc peut disparaître entre deux lectures.
+\capture{09}{Exercice 9 : exécution réelle dans Parrot OS.}
+
+% Exercice 10 : objectif, démarche, résultats et interprétation.
+\clearpage\section{Mini-projet : superviseur de processus}
+\textbf{Objectif.} Surveiller une commande connue, journaliser et borner les redémarrages.
+
+\textbf{Commandes et résultat observé.} Le script code\_\allowbreak{}exercice\_\allowbreak{}10\_\allowbreak{}superviseur\_\allowbreak{}projet.sh supervise un sleep connu. Il journalise date, PID, état, action, compteur de redémarrages et code de retour dans un nouveau fichier. Une fin naturelle de code 0 termine la supervision ; une fin anormale consomme une tentative de redémarrage après le délai prévu. MAX\_\allowbreak{}RESTARTS compte les redémarrages supplémentaires : la valeur 2 autorise donc au maximum trois lancements. L’épuisement du budget termine le superviseur avec le code 75.
+
+\textbf{Interprétation et commentaire.} Les scénarios exécutés couvrent le fonctionnement normal, l’arrêt externe de l’enfant suivi d’un redémarrage, la commande inexistante, SIGINT/SIGTERM reçus par le superviseur et la limite de tentatives. La vérification d’identité refuse un PID devenu étranger au processus attendu. Les intervalles et délais sont bornés à cinq secondes pour limiter le report du trap durant une attente Bash. Le rapport d’architecture séparé détaille le protocole, les codes de sortie et les limites de cette solution Linux.
+\capture{10}{Exercice 10 : exécution réelle dans Parrot OS.}
+\clearpage\section{Comparaison des signaux}
+% Les propriétés sont séparées des observations ponctuelles de la séance.
+\begin{longtable}{p{22mm}p{48mm}p{29mm}p{48mm}}\toprule
+Signal & Effet habituel & Interception & Usage\\\midrule\endhead
+SIGTERM (15) & Demande de terminaison & Oui & Arrêt coopératif avec nettoyage.\\
+SIGKILL (9) & Terminaison imposée par le noyau & Non & Dernier recours, après vérification de la cible.\\
+SIGSTOP & Suspension imposée & Non & Arrêter l'exécution sans terminer.\\
+SIGCONT & Reprise d'un processus arrêté & Oui & Reprendre une tâche suspendue.\\\bottomrule
+\end{longtable}
+Les signaux STOP et CONT conservent le processus et ses ressources.
+SIGKILL ne donne pas au programme la possibilité d'exécuter son nettoyage.
+Un état D peut retarder sa terminaison effective jusqu'au retour de l'attente
+non interruptible. Les numéros de signaux ne sont pas tous portables entre
+architectures : les noms symboliques sont préférés dans les commandes.
+
+\section{Mini-rapport de diagnostic}
+Le classement CPU et le classement mémoire sont des points de départ.
+La capture ne prouve ni fuite mémoire ni activité anormale : il faut répéter
+les mesures et connaître le travail attendu. Pour la cible maîtrisée
+\texttt{sleep}, l'état S correspond à une attente normale et le faible nombre
+de threads est cohérent avec une commande simple.
+\begin{enumerate}
+\item Observer avec \texttt{ps} et \texttt{top}, en notant l'heure et la durée.
+\item Identifier PID, PPID, propriétaire, commande et date de création.
+\item Vérifier l'impact réel : progression, CPU, RSS, entrées-sorties et charge.
+\item Pour une cible autorisée, demander un arrêt coopératif par SIGTERM.
+\item Contrôler ensuite l'absence du processus et récupérer son statut si
+c'est un enfant ; vérifier les journaux et les ressources restantes.
+\end{enumerate}
+Dans un système partagé, une escalade vers SIGKILL exige une justification
+et une nouvelle vérification de la cible. Elle n'a pas été nécessaire ici.
+
+\clearpage\section{Questions de synthèse}
+% Réponses aux huit questions finales de la fiche.
+\begin{enumerate}
+\item \textbf{Programme, processus, thread.} Un programme est du code conservé
+sur un support. Un processus est une instance en exécution avec son espace
+mémoire et ses ressources. Un thread est un flot d'exécution appartenant à
+un processus ; les threads de celui-ci partagent notamment son espace mémoire.
+\item \textbf{Un PID n'est pas une identité permanente.} Il peut être réutilisé
+après disparition d'un processus. Une observation ancienne ne suffit donc
+pas pour envoyer un signal ; PPID et starttime renforcent l'identification,
+et un pidfd conserve une référence de noyau pendant l'opération.
+\item \textbf{État D.} Une attente non interruptible peut apparaître pendant
+certaines entrées-sorties ou attentes de noyau. Un SIGKILL peut rester en
+attente jusqu'à ce que le noyau puisse terminer le processus ; le signal ne
+répare pas un périphérique ou un système de fichiers bloqué.
+\item \textbf{Processus et job.} Un job est une entité du shell, éventuellement
+un groupe de processus. Le suspendre n'est pas le terminer. Les références
+\texttt{\%1} ou \texttt{\%+} sont propres au shell courant ; \texttt{kill PID}
+vise un identifiant du noyau selon ses règles de ciblage.
+\item \textbf{Nice.} La valeur influence un poids de partage CPU pour les
+tâches ordinaires ; elle ne fixe ni quota absolu ni temps d'exécution garanti.
+Le matériel, la charge, les politiques et les groupes de contrôle comptent.
+\item \textbf{Rôle du parent.} Il récupère le statut de terminaison via wait
+ou un appel apparenté. Cela permet au noyau de libérer l'entrée conservée
+pour l'enfant terminé et évite la persistance d'un zombie.
+\item \textbf{Motif pkill trop large.} Il peut sélectionner plusieurs travaux,
+dont des tâches utiles indépendantes du TP. Il faut prévisualiser la sélection
+et restreindre nom exact, utilisateur ou groupe ; un PID vérifié est préférable.
+\item \textbf{Supervision fiable.} Commande connue, identité vérifiée, variables
+citées, traps installés tôt, wait ciblé, nettoyage non réentrant, budget et
+délai bornés, journaux distincts et tests des erreurs et signaux.
+\end{enumerate}
+
+\clearpage\section{Validation des scripts}
+% Ce bloc reproduit la sortie authentique de la dernière suite de tests.
+Les tests ont d'abord signalé l'absence des scripts, puis ont été exécutés
+sur leur implémentation finale. Les scénarios du mini-projet couvrent les
+cinq cas demandés et vérifient l'absence des enfants après nettoyage.
+\begin{lstlisting}[language={}]
+LIVRAISON : scripts présents
+PARENT : wait et sortie normale OK
+IDENTITÉ : mauvais début/PPID refusés ; signal pidfd correct OK
+TRAP : SIGTERM, aucun enfant orphelin OK
+TRAP : SIGINT, aucun enfant orphelin OK
+TRAP : enfant déjà terminé OK
+PROJET : normal, code 0, budget vérifié OK
+PROJET : echec, code 75, budget vérifié OK
+PROJET : invalide, code 75, budget vérifié OK
+PROJET : arrêt superviseur SIGTERM, nettoyage OK
+PROJET : arrêt superviseur SIGINT, nettoyage OK
+PROJET : mort externe, redémarrage unique et nettoyage OK
+PARAMÈTRES : valeur négative refusée OK
+TOUS LES TESTS SONT PASSES
+\end{lstlisting}
+Les journaux détaillés se trouvent dans \path{resultats/tests/}. Un journal
+existant est refusé pour empêcher le mélange de campagnes. Les codes 130,
+143 et 75 sont attendus dans les scénarios de signal ou d'épuisement ; ils
+ne constituent pas un échec de la suite lorsque le scénario les exige.
+
+\section{Difficultés et bonnes pratiques retenues}
+\textbf{Trois difficultés rencontrées.} Le PID seul peut devenir ambigu ;
+l'aide pidfd et la vérification PPID/starttime évitent de signaler une nouvelle
+cible. Les attentes Bash peuvent être interrompues ou différer le traitement
+des traps ; le lancement et le nettoyage sont donc protégés, et les délais
+de surveillance sont bornés. Enfin, la VM peut mettre son affichage en veille
+et son horloge diffère de celle du poste : les captures sont vérifiées après
+réactivation et les mesures sont interprétées dans ce contexte.
+
+\textbf{Trois bonnes pratiques.} Identifier avant d'agir et commencer par
+SIGTERM ; conserver les PID des enfants avec leur identité plutôt qu'un motif
+global ; tester les erreurs, les signaux et les limites, puis relire les
+journaux et les preuves avant de conclure.
+\clearpage\section*{Preuve complémentaire : Arborescence et observation avec top}
+\capture{01b}{Commandes et résultats de la séance dans la VM Parrot.}
+\clearpage\section*{Preuve complémentaire : Comparaison de pgrep et grep}
+\capture{04b}{Commandes et résultats de la séance dans la VM Parrot.}
+\clearpage\section*{Preuve complémentaire : Calcul CPU limité à une seconde}
+\capture{05b}{Commandes et résultats de la séance dans la VM Parrot.}
+\clearpage\section*{Preuve complémentaire : Champs de /proc et observation ciblée}
+\capture{07b}{Commandes et résultats de la séance dans la VM Parrot.}
+\clearpage\section*{Preuve complémentaire : Extrait de trace système}
+\capture{09b}{Commandes et résultats de la séance dans la VM Parrot.}
+\clearpage\section*{Références et sources}
+L'énoncé fourni est conservé dans \path{document/enonce.pdf}. Les commandes
+ont été vérifiées dans la distribution utilisée. Pour les notions de signaux,
+d'identité et de fichiers procfs, les références primaires sont :
+\begin{itemize}
+\item Projet Linux man-pages, \textit{signal(7)} :
+\url{https://man7.org/linux/man-pages/man7/signal.7.html}.
+\item Projet Linux man-pages, \textit{pidfd\_open(2)} :
+\url{https://man7.org/linux/man-pages/man2/pidfd_open.2.html}.
+\item Projet Linux man-pages, \textit{proc\_pid\_stat(5)} :
+\url{https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html}.
+\item Aides locales de Bash : \texttt{help jobs}, \texttt{help bg},
+\texttt{help fg}, \texttt{help wait} et \texttt{help trap}.
+\end{itemize}
+\end{document}

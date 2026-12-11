@@ -1,0 +1,11 @@
+verification/
+__pycache__/
+*.tgz
+*.zip
+*.aux
+*.toc
+*.out
+*.log.tmp
+document/*.log
+captures/.*
+resultats/session_capture.log

@@ -1,0 +1,14 @@
+LIVRAISON : scripts présents
+PARENT : wait et sortie normale OK
+IDENTITÉ : mauvais début/PPID refusés ; signal pidfd correct OK
+TRAP : SIGTERM, aucun enfant orphelin OK
+TRAP : SIGINT, aucun enfant orphelin OK
+TRAP : enfant déjà terminé OK
+PROJET : normal, code 0, budget vérifié OK
+PROJET : echec, code 75, budget vérifié OK
+PROJET : invalide, code 75, budget vérifié OK
+PROJET : arrêt superviseur SIGTERM, nettoyage OK
+PROJET : arrêt superviseur SIGINT, nettoyage OK
+PROJET : mort externe, redémarrage unique et nettoyage OK
+PARAMÈTRES : valeur négative refusée OK
+TOUS LES TESTS SONT PASSES

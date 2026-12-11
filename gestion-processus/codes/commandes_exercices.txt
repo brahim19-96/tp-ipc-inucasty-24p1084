@@ -1,0 +1,88 @@
+COMMANDES REELLEMENT UTILISEES - Adama Abanda Brahim Arthur - 24p1084
+Lire chaque exercice séparément dans un Bash interactif du dossier du TP.
+Ne pas exécuter ce mémento globalement comme un script.
+
+EXERCICE / CAPTURE 00
+whoami; uname -sr; ps --version
+command -v pstree pgrep pkill nice renice top strace
+pwd
+
+EXERCICE / CAPTURE 01
+ps
+ps -eo pid,ppid,user,stat,%cpu,%mem,comm | head -n 12
+sleep 300 & enfant=$!; ps -o pid,ppid,user,stat,etime,cmd -p $$,$enfant
+pstree -p $$
+kill -TERM "$enfant"; wait "$enfant"; echo "Statut wait : $?"
+
+EXERCICE / CAPTURE 01b
+ps -ef --forest | head -n 12
+top -b -n 1 -u "$(whoami)" | head -n 10
+
+EXERCICE / CAPTURE 03
+sleep 600 & cible=$!; ps -o pid,ppid,stat,cmd -p "$cible"
+kill -TERM "$cible"; wait "$cible"; ps -p "$cible"; echo "ps après TERM : $?"
+sleep 600 & cible=$!; kill -STOP "$cible"; ps -o pid,stat,cmd -p "$cible"
+kill -CONT "$cible"; ps -o pid,stat,cmd -p "$cible"; kill -TERM "$cible"; wait "$cible"
+
+EXERCICE / CAPTURE 04
+pgrep -a 'ssh|bash|sleep' | head -n 4
+ps -u "$(whoami)" -o pid,stat,comm | head -n 4
+sleep 300 & cible=$!; ps -o pid,ppid,pgid,stat,etime,%cpu,%mem,cmd -p "$cible"
+pgrep -a -g "$cible" -x sleep
+pkill -TERM -g "$cible" -x sleep; wait "$cible"; ps -p "$cible"
+
+EXERCICE / CAPTURE 04b
+sleep 300 & cible=$!; pgrep -a sleep | head -n 5
+ps aux | grep sleep | head -n 5
+kill -TERM "$cible"; wait "$cible"
+
+EXERCICE / CAPTURE 05
+nice -n 10 sleep 300 & a=$!; ps -o pid,ni,pri,cmd -p "$a"
+renice 15 -p "$a"; ps -o pid,ni,pri,cmd -p "$a"
+nice -n 5 sleep 300 & b=$!; ps -o pid,ni,pri,cmd -p "$a","$b"
+kill -TERM "$a" "$b"; wait "$a"; wait "$b"
+
+EXERCICE / CAPTURE 05b
+python3 outils/demos.py calcul
+
+EXERCICE / CAPTURE 06
+chmod +x codes/code_exercice_06_parent.sh
+TP_SLEEP_SECONDS=2 codes/code_exercice_06_parent.sh & parent=$!; sleep 0.2; pstree -p "$parent"
+ps -o pid,ppid,stat,cmd --ppid "$parent"; wait "$parent"
+
+EXERCICE / CAPTURE 07
+ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%cpu | head -n 8
+ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%mem | head -n 8
+
+EXERCICE / CAPTURE 07b
+sleep 300 & cible=$!; grep -E "^(Name|State|PPid|Threads|VmRSS):" /proc/$cible/status
+top -b -n 1 -p "$cible" | head -n 10
+kill -TERM "$cible"; wait "$cible"
+
+EXERCICE / CAPTURE 09
+sleep 300 & cible=$!; ps -o pid,ppid,stat,cmd -p "$cible"
+grep -E "^(Name|State|PPid|Threads):" /proc/$cible/status; tr "\0" " " < /proc/$cible/cmdline; echo
+cat /proc/$cible/stat; kill -TERM "$cible"; wait "$cible"
+
+EXERCICE / CAPTURE 09b
+strace -f -o resultats/trace.log sh -c 'sleep 1'
+grep -E 'clone|execve|wait4|exit_group' resultats/trace.log | head -n 8
+
+EXERCICE / CAPTURE 10
+python3 outils/demos.py mini
+
+EXERCICE 02 : contrôle réel du terminal
+sleep 120 ; puis Ctrl+C
+sleep 300 & a=$!; jobs -l
+sleep 400 ; puis Ctrl+Z
+jobs -l
+bg %+
+jobs -l
+fg %+ ; puis Ctrl+C
+kill -TERM "$a"; wait "$a"; jobs -l
+
+EXERCICE 08 : premier terminal
+bash codes/code_exercice_08_superviseur.sh
+Dans le second terminal : ps -o pid,ppid,stat,args -p PID_SUPERVISEUR
+Après vérification : kill -TERM PID_SUPERVISEUR
+Puis vérifier les PID du superviseur et de son enfant avec ps.

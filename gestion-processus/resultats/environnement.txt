@@ -1,0 +1,16 @@
+PRETTY_NAME="Parrot Security 7.4 (echo)"
+NAME="Parrot Security"
+VERSION_ID="7.4"
+VERSION="7.4 (echo)"
+VERSION_CODENAME=echo
+DEBIAN_VERSION_FULL=13.6
+ID=parrot
+ID_LIKE=debian
+HOME_URL="https://www.parrotsec.org/"
+SUPPORT_URL="https://www.parrotsec.org/docs"
+BUG_REPORT_URL="https://gitlab.com/parrotsec/"
+Linux 7.1.13+parrot7-amd64
+adamaabanda
+ps de procps-ng 4.0.4
+2026-12-09T12:20:03+01:00
+Python 3.13.5
