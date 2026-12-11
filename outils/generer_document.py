@@ -71,10 +71,13 @@ et les essais. Les exercices 4, 6 et 8 partagent le même moteur expérimental :
 chaque fichier est identifié séparément pour faciliter la correction.
 
 Les captures sont des images de l'affichage réel de la machine virtuelle
-Parrot OS. Les commandes ont été exécutées dans Konsole ; le bandeau et les
-invites affichent le nom complet. Le compte Linux reste \texttt{adamaabanda}.
-Les commandes sont lancées par un script de démonstration qui affiche leur
-code de retour. Les codes 124 des essais de blocage sont attendus.
+Parrot OS. Les commandes ont été exécutées dans un vrai Bash interactif ouvert
+dans Konsole, avec l'invite habituelle \texttt{adamaabanda@parrot} inchangée.
+Le nom complet est affiché par une commande ; la lecture de
+\path{/etc/os-release} identifie \texttt{Parrot Security 7.4} dans chaque capture.
+La fenêtre du terminal et le bureau Linux restent visibles. Le lanceur transmet
+les commandes au shell et laisse celui-ci afficher son invite et ses résultats.
+Les codes 124 des essais de blocage sont attendus.
 La date visible dans les captures est celle de l'horloge de la VM ; elle ne
 constitue pas une mesure du délai de remise.
 
@@ -139,8 +142,8 @@ graphique sont communes aux deux tailles de charge utile.\normalsize
 Les commentaires expliquent les invariants, les sections critiques, les
 conditions de réveil et la récupération après abandon de verrou. Ils sont
 conservés dans le dépôt et dans l'archive des sources.
-\end{document}
 ''']
+    parts.append(r'\end{document}'+'\n')
     (DOC/'rapport.tex').write_text(''.join(parts),encoding='utf-8')
     (ROOT/'README.md').write_text(f'''# TP IPC — INUCASTY GI3
 
@@ -164,7 +167,7 @@ cd document
 tectonic rapport.tex
 ```
 
-Les captures PNG proviennent directement de l'affichage réel de la VM Parrot OS, avec les commandes exécutées dans Konsole et le nom complet visible. `outils/demo_terminal.sh` et `outils/essais_visuels.py` reproduisent les démonstrations. Le compte Linux est `adamaabanda` ; l'horloge de la VM figure telle quelle dans les captures.
+Les captures PNG proviennent directement de l'affichage réel de la VM Parrot OS : bureau, fenêtre Konsole et invite Bash habituelle `adamaabanda@parrot` sont visibles. Chaque capture affiche le nom complet et la sortie de `/etc/os-release` identifiant Parrot Security 7.4. `outils/terminal_natif.py` transmet les commandes à un vrai Bash interactif, sans remplacer son invite ; `outils/session_capture_native.py` ouvre la fenêtre Konsole (dépendance Python : pexpect). `outils/essais_visuels.py` reproduit les scénarios multi-processus. L'horloge de la VM figure telle quelle dans les captures.
 
 `resultats/essais.txt` conserve les essais de référence et `resultats/mesures.csv` leurs mesures. Les temps sont propres à la VM ; les essais de blocage utilisent volontairement `timeout` (retour 124 attendu). Aucun binaire n'est requis dans le dépôt.
 

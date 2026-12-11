@@ -20,12 +20,12 @@ if '## Correspondance des questions' not in text:
 
 files=[root/n for n in ['README.md','Makefile','test.py','.gitignore','.gitattributes']]
 files+=list((root/'codes').rglob('*.c'))+list((root/'codes').rglob('*.h'))
-files+=list((root/'captures').glob('*.png'))
+files+=list((root/'captures').glob('exercice_*.png'))
 files+=[p for p in (root/'document').rglob('*') if p.is_file() and p.suffix in ['.tex','.pdf','.json']]
-files+=[p for p in (root/'outils').glob('*') if p.is_file() and p.suffix in ['.py','.sh']]
+files+=[p for p in (root/'outils').glob('*') if p.is_file() and p.suffix in ['.py','.sh'] and p.name not in ['demo_terminal.sh','session_capture.py','ouvrir_code_capture.py']]
 files+=[root/'resultats'/n for n in ['essais.txt','mesures.csv','environnement.txt','verification_version_latex.txt']]
 assert 'TOUS LES ESSAIS SONT PASSES' in (root/'resultats/essais.txt').read_text()
-assert len(list((root/'captures').glob('*.png')))==17
+assert len(list((root/'captures').glob('exercice_*.png')))==17
 assert len(list((root/'codes').glob('*.c')))==15
 for src in files:
     dst=repo/src.relative_to(root);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)

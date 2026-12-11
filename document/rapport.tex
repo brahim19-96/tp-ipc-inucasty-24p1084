@@ -53,10 +53,13 @@ et les essais. Les exercices 4, 6 et 8 partagent le même moteur expérimental :
 chaque fichier est identifié séparément pour faciliter la correction.
 
 Les captures sont des images de l'affichage réel de la machine virtuelle
-Parrot OS. Les commandes ont été exécutées dans Konsole ; le bandeau et les
-invites affichent le nom complet. Le compte Linux reste \texttt{adamaabanda}.
-Les commandes sont lancées par un script de démonstration qui affiche leur
-code de retour. Les codes 124 des essais de blocage sont attendus.
+Parrot OS. Les commandes ont été exécutées dans un vrai Bash interactif ouvert
+dans Konsole, avec l'invite habituelle \texttt{adamaabanda@parrot} inchangée.
+Le nom complet est affiché par une commande ; la lecture de
+\path{/etc/os-release} identifie \texttt{Parrot Security 7.4} dans chaque capture.
+La fenêtre du terminal et le bureau Linux restent visibles. Le lanceur transmet
+les commandes au shell et laisse celui-ci afficher son invite et ses résultats.
+Les codes 124 des essais de blocage sont attendus.
 La date visible dans les captures est celle de l'horloge de la VM ; elle ne
 constitue pas une mesure du délai de remise.
 
