@@ -35,6 +35,8 @@ Les captures sont pilotées par `outils/capturer.py` (dépendance : pexpect).
 Il ouvre un Bash interactif et lui transmet les commandes : l'invite et les
 sorties ne sont pas redessinées. Le signal de la démonstration 8 est envoyé
 depuis une seconde session SSH, après identification du superviseur.
+Les transcriptions brutes conservent les séquences ANSI du terminal ; le
+mémo `codes/commandes_exercices.txt` fournit aussi les commandes en texte lisible.
 
 ## Exécution sous Linux
 

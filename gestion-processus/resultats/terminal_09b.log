@@ -1,0 +1,20 @@
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mclear
+[?2004l[H[2J[3J[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mprintf 'Adama Abanda Brahim Arthur | 24p1084\n'; grep PRETTY_NAME /etc/os-release
+[?2004lAdama Abanda Brahim Arthur | 24p1084
+[01;31m[KPRETTY_NAME[m[K="Parrot Security 7.4 (echo)"
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mstrace -f -o resultats/trace.log sh -c 'sleep 1'
+[?2004l[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mgrep -E 'clone|execve|wait4|exit_group' resultats/trace.log | head -n 8
+[?2004l15345 execve("/bin/sh", ["sh", "-c", "sleep 1"], 0x7fff20f8f668 /* 46 vars */) = 0
+15346 execve("/bin/sleep", ["sleep", "1"], 0x55c6f214ed38 /* 46 vars */ <unfinished ...>
+15345 wait4(-1,  <unfinished ...>
+15346 <... execve resumed>)             = 0
+15346 exit_group(0)                     = ?
+15345 <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 15346
+15345 wait4(-1, 0x7ffc1784f7ec, WNOHANG, NULL) = -1 ECHILD (Aucun processus enfant)
+15345 exit_group(0)                     = ?
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0m

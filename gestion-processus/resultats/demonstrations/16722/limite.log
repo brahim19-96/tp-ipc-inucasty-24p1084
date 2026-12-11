@@ -1,0 +1,6 @@
+2026-12-09T12:27:36+01:00 superviseur=16790 pid=16797 state=identifie action=LANCEMENT restart=0 code=-
+2026-12-09T12:27:36+01:00 superviseur=16790 pid=16797 state=absent action=TERMINAISON restart=0 code=7
+2026-12-09T12:27:36+01:00 superviseur=16790 pid=- state=attente action=REDEMARRAGE restart=1 code=7
+2026-12-09T12:27:36+01:00 superviseur=16790 pid=16812 state=indisponible action=LANCEMENT restart=1 code=-
+2026-12-09T12:27:36+01:00 superviseur=16790 pid=16812 state=absent action=TERMINAISON restart=1 code=7
+2026-12-09T12:27:36+01:00 superviseur=16790 pid=- state=termine action=LIMITE restart=1 code=75

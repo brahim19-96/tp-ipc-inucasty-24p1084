@@ -51,4 +51,3 @@ La note de conception de deux pages est dans `document/note_conception.pdf`, ave
 ## Gestion des processus sous Linux
 
 Le second TP, realise sous Parrot OS, dispose de son [dossier et compte rendu](gestion-processus/README.md), de scripts commentes, de journaux de tests et de captures du terminal.
-

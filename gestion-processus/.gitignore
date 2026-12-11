@@ -8,4 +8,6 @@ __pycache__/
 *.log.tmp
 document/*.log
 captures/.*
+!resultats/**/*.log
+!resultats/*.log
 resultats/session_capture.log

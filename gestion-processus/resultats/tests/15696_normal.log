@@ -1,0 +1,4 @@
+2026-12-09T12:22:45+01:00 superviseur=15727 pid=15734 state=identifie action=LANCEMENT restart=0 code=-
+2026-12-09T12:22:46+01:00 superviseur=15727 pid=15734 state=S action=OBSERVATION restart=0 code=-
+2026-12-09T12:22:46+01:00 superviseur=15727 pid=15734 state=absent action=TERMINAISON restart=0 code=0
+2026-12-09T12:22:46+01:00 superviseur=15727 pid=- state=termine action=FIN_NORMALE restart=0 code=0

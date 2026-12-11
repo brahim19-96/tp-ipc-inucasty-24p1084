@@ -1,0 +1,105 @@
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mclear
+[?2004l[H[2J[3J[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mprintf 'Adama Abanda Brahim Arthur | 24p1084\n'; grep PRETTY_NAME /etc/os-release
+[?2004lAdama Abanda Brahim Arthur | 24p1084
+[01;31m[KPRETTY_NAME[m[K="Parrot Security 7.4 (echo)"
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mps -ef --forest | head -n 12
+[?2004lUID          PID    PPID  C STIME TTY          TIME CMD
+root           2       0  0 09:18 ?        00:00:00 [kthreadd]
+root           3       2  0 09:18 ?        00:00:00  \_ [pool_workqueue_release]
+root           4       2  0 09:18 ?        00:00:00  \_ [kworker/R-rcu_gp]
+root           5       2  0 09:18 ?        00:00:00  \_ [kworker/R-sync_wq]
+root           6       2  0 09:18 ?        00:00:00  \_ [kworker/R-kvfree_rcu_reclaim]
+root           7       2  0 09:18 ?        00:00:00  \_ [kworker/R-slub_flushwq]
+root           8       2  0 09:18 ?        00:00:00  \_ [kworker/R-netns]
+root          12       2  0 09:18 ?        00:00:00  \_ [kworker/u8:0-ipv6_addrconf]
+root          13       2  0 09:18 ?        00:00:00  \_ [kworker/R-mm_percpu_wq]
+root          14       2  0 09:18 ?        00:00:10  \_ [ksoftirqd/0]
+root          15       2  0 09:18 ?        00:00:10  \_ [rcu_preempt]
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mtop -b -n 1 -u "$(whoami)" | head -n 10
+[?2004ltop - 12:26:30 up  3:08,  2 users,  load average: 3,00, 2,40, 2,82
+Tâches: 221 total,   2 en cours, 219 en veille,   0 arrêté,   0 zombie
+%Cpu(s):  4,2 ut, 16,7 sy,  0,0 ni, 75,0 id,  4,2 wa,  0,0 hi,  0,0 si,  0,0 st 
+MiB Mem :   3916,4 total,    111,5 libr,   3646,1 util,    524,2 tamp/cache     
+MiB Éch :      0,0 total,      0,0 libr,      0,0 util.    270,3 dispo Mem 
+
+    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.
+   1132 adamaab+  20   0   23264   9056   6000 S   0,0   0,2   0:03.20 systemd
+   1134 adamaab+  20   0   22996   2908   1096 S   0,0   0,1   0:00.00 (sd-pam)
+   1160 adamaab+  20   0    9056   4768   3040 S   0,0   0,1   0:12.34 dbus-da+
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mtop
+[?2004l[?1h=[?25l[H[2J(B[mtop - 12:26:30 up  3:08,  2 users,  load average: 3,00, 2,40, 2,82(B[m[39;49m(B[m[39;49m[K
+Tâches:(B[m[39;49m[1m 220 (B[m[39;49mtotal,(B[m[39;49m[1m   1 (B[m[39;49men cours,(B[m[39;49m[1m 219 (B[m[39;49men veille,(B[m[39;49m[1m   0 (B[m[39;49marrêté,(B[m[39;49m[1m   0 (B[m[39;49mzombie(B[m[39;49m(B[m[39;49m[K
+%Cpu(s):(B[m[39;49m[1m 10,0 (B[m[39;49mut,(B[m[39;49m[1m 10,0 (B[m[39;49msy,(B[m[39;49m[1m  0,0 (B[m[39;49mni,(B[m[39;49m[1m 80,0 (B[m[39;49mid,(B[m[39;49m[1m  0,0 (B[m[39;49mwa,(B[m[39;49m[1m  0,0 (B[m[39;49mhi,(B[m[39;49m[1m  0,0 (B[m[39;49msi,(B[m[39;49m[1m  0,0 (B[m[39;49mst(B[m[39;49m(B[m (B[m[39;49m(B[m[39;49m[K
+MiB Mem :(B[m[39;49m[1m   3916,4 (B[m[39;49mtotal,(B[m[39;49m[1m    119,8 (B[m[39;49mlibr,(B[m[39;49m[1m   3645,1 (B[m[39;49mutil,(B[m[39;49m[1m    516,8 (B[m[39;49mtamp/cache(B[m[39;49m(B[m (B[m[39;49m(B[m    (B[m[39;49m(B[m[39;49m[K
+MiB Éch :(B[m[39;49m[1m      0,0 (B[m[39;49mtotal,(B[m[39;49m[1m      0,0 (B[m[39;49mlibr,(B[m[39;49m[1m      0,0 (B[m[39;49mutil.(B[m[39;49m[1m    271,3 (B[m[39;49mdispo Mem (B[m[39;49m(B[m[39;49m[K
+[K
+[7m    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.                                                           (B[m[39;49m[K
+(B[m   1274 adamaab+  -2   0 2096440 666628 144200 S  16,7  16,6  14:34.61 kwin_wayland                                                   (B[m[39;49m[K
+(B[m      1 root      20   0   24544   9636   5020 S   0,0   0,2   0:05.34 systemd                                                        (B[m[39;49m[K
+(B[m      2 root      20   0       0      0      0 S   0,0   0,0   0:00.05 kthreadd                                                       (B[m[39;49m[K
+(B[m      3 root      20   0       0      0      0 S   0,0   0,0   0:00.00 pool_workqueue_release                                         (B[m[39;49m[K
+(B[m      4 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-rcu_gp                                               (B[m[39;49m[K
+(B[m      5 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-sync_wq                                              (B[m[39;49m[K
+(B[m      6 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-kvfree_rcu_reclaim                                   (B[m[39;49m[K
+(B[m      7 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-slub_flushwq                                         (B[m[39;49m[K
+(B[m      8 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-netns                                                (B[m[39;49m[K
+(B[m     12 root      20   0       0      0      0 I   0,0   0,0   0:00.00 kworker/u8:0-ipv6_addrconf                                     (B[m[39;49m[K
+(B[m     13 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-mm_percpu_wq                                         (B[m[39;49m[K
+(B[m     14 root      20   0       0      0      0 S   0,0   0,0   0:10.52 ksoftirqd/0                                                    (B[m[39;49m[K
+(B[m     15 root      20   0       0      0      0 I   0,0   0,0   0:10.86 rcu_preempt                                                    (B[m[39;49m[K
+(B[m     16 root      20   0       0      0      0 S   0,0   0,0   0:00.00 rcu_exp_par_gp_kthread_worker/0                                (B[m[39;49m[K
+(B[m     17 root      20   0       0      0      0 S   0,0   0,0   0:00.11 rcu_exp_gp_kthread_worker                                      (B[m[39;49m[K
+(B[m     18 root      rt   0       0      0      0 S   0,0   0,0   0:01.42 migration/0                                                    (B[m[39;49m[K
+(B[m     19 root      20   0       0      0      0 S   0,0   0,0   0:00.00 kprobe-optimizer                                               (B[m[39;49m[K
+(B[m     20 root     -51   0       0      0      0 S   0,0   0,0   0:00.00 idle_inject/0                                                  (B[m[39;49m[K
+(B[m     21 root      20   0       0      0      0 S   0,0   0,0   0:00.00 cpuhp/0                                                        (B[m[39;49m[K
+(B[m     22 root      20   0       0      0      0 S   0,0   0,0   0:00.00 cpuhp/1                                                        (B[m[39;49m[K
+(B[m     23 root     -51   0       0      0      0 S   0,0   0,0   0:00.00 idle_inject/1                                                  (B[m[39;49m[K
+(B[m     24 root      rt   0       0      0      0 S   0,0   0,0   0:02.07 migration/1                                                    (B[m[39;49m[K
+(B[m     25 root      20   0       0      0      0 S   0,0   0,0   0:17.03 ksoftirqd/1                                                    (B[m[39;49m[K
+(B[m     32 root      20   0       0      0      0 S   0,0   0,0   0:00.01 kdevtmpfs                                                      (B[m[39;49m[K
+(B[m     33 root       0 -20       0      0      0 I   0,0   0,0   0:00.00 kworker/R-inet_frag_wq                                         (B[m[39;49m[K
+(B[m     34 root      20   0       0      0      0 I   0,0   0,0   0:00.00 rcu_tasks_kthread                                              (B[m[39;49m[K
+(B[m     35 root      20   0       0      0      0 I   0,0   0,0   0:00.00 rcu_tasks_rude_kthread                                         (B[m[39;49m[K
+(B[m     36 root      20   0       0      0      0 S   0,0   0,0   0:00.00 kauditd                                                        (B[m[39;49m[K
+(B[m     37 root      20   0       0      0      0 S   0,0   0,0   0:00.05 khungtaskd                                                     (B[m[39;49m[K
+(B[m     38 root      20   0       0      0      0 S   0,0   0,0   0:00.00 oom_reaper                                                     (B[m[39;49m[K[?1l>[38;1H
+[?12l[?25h[K[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mclear
+[?2004l[H[2J[3J[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mprintf 'Adama Abanda Brahim Arthur | 24p1084\n'; grep PRETTY_NAME /etc/os-release
+[?2004lAdama Abanda Brahim Arthur | 24p1084
+[01;31m[KPRETTY_NAME[m[K="Parrot Security 7.4 (echo)"
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mps -ef --forest | head -n 12
+[?2004lUID          PID    PPID  C STIME TTY          TIME CMD
+root           2       0  0 09:18 ?        00:00:00 [kthreadd]
+root           3       2  0 09:18 ?        00:00:00  \_ [pool_workqueue_release]
+root           4       2  0 09:18 ?        00:00:00  \_ [kworker/R-rcu_gp]
+root           5       2  0 09:18 ?        00:00:00  \_ [kworker/R-sync_wq]
+root           6       2  0 09:18 ?        00:00:00  \_ [kworker/R-kvfree_rcu_reclaim]
+root           7       2  0 09:18 ?        00:00:00  \_ [kworker/R-slub_flushwq]
+root           8       2  0 09:18 ?        00:00:00  \_ [kworker/R-netns]
+root          12       2  0 09:18 ?        00:00:00  \_ [kworker/u8:0-ipv6_addrconf]
+root          13       2  0 09:18 ?        00:00:00  \_ [kworker/R-mm_percpu_wq]
+root          14       2  0 09:18 ?        00:00:10  \_ [ksoftirqd/0]
+root          15       2  0 09:18 ?        00:00:10  \_ [rcu_preempt]
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0mtop -b -n 1 -u "$(whoami)" | head -n 10
+[?2004ltop - 12:26:31 up  3:08,  2 users,  load average: 3,00, 2,40, 2,82
+Tâches: 221 total,   1 en cours, 220 en veille,   0 arrêté,   0 zombie
+%Cpu(s): 11,1 ut, 11,1 sy,  0,0 ni, 72,2 id,  0,0 wa,  0,0 hi,  5,6 si,  0,0 st 
+MiB Mem :   3916,4 total,    109,2 libr,   3653,2 util,    522,7 tamp/cache     
+MiB Éch :      0,0 total,      0,0 libr,      0,0 util.    263,1 dispo Mem 
+
+    PID UTIL.     PR  NI    VIRT    RES    SHR S  %CPU  %MEM    TEMPS+ COM.
+  16469 adamaab+  20   0   10540   5604   3468 R   9,1   0,1   0:00.01 top
+   1132 adamaab+  20   0   23264   9056   6000 S   0,0   0,2   0:03.20 systemd
+   1134 adamaab+  20   0   22996   2908   1096 S   0,0   0,1   0:00.00 (sd-pam)
+[?2004h[0;31m┌─[[0;39madamaabanda[01;33m@[01;96mparrot[0;31m]─[[0;32m~/tp-processus[0;31m]
+[0;31m└──╼ [0m[01;33m$[0m

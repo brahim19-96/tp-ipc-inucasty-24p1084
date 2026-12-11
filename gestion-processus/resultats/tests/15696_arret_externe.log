@@ -1,0 +1,8 @@
+2026-12-09T12:22:49+01:00 superviseur=15899 pid=15906 state=identifie action=LANCEMENT restart=0 code=-
+2026-12-09T12:22:49+01:00 superviseur=15899 pid=15906 state=S action=OBSERVATION restart=0 code=-
+2026-12-09T12:22:49+01:00 superviseur=15899 pid=15906 state=absent action=TERMINAISON restart=0 code=143
+2026-12-09T12:22:49+01:00 superviseur=15899 pid=- state=attente action=REDEMARRAGE restart=1 code=143
+2026-12-09T12:22:50+01:00 superviseur=15899 pid=15929 state=identifie action=LANCEMENT restart=1 code=-
+2026-12-09T12:22:50+01:00 superviseur=15899 pid=15929 state=S action=OBSERVATION restart=1 code=-
+2026-12-09T12:22:50+01:00 superviseur=15899 pid=15929 state=TERM action=ARRET_SIGNAL restart=1 code=143
+2026-12-09T12:22:50+01:00 superviseur=15899 pid=15929 state=termine action=NETTOYAGE restart=1 code=143

@@ -1,0 +1,9 @@
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=15761 state=indisponible action=LANCEMENT restart=0 code=-
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=15761 state=absent action=TERMINAISON restart=0 code=7
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=- state=attente action=REDEMARRAGE restart=1 code=7
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=15774 state=indisponible action=LANCEMENT restart=1 code=-
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=15774 state=absent action=TERMINAISON restart=1 code=7
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=- state=attente action=REDEMARRAGE restart=2 code=7
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=15787 state=indisponible action=LANCEMENT restart=2 code=-
+2026-12-09T12:22:46+01:00 superviseur=15754 pid=15787 state=absent action=TERMINAISON restart=2 code=7
+2026-12-09T12:22:47+01:00 superviseur=15754 pid=- state=termine action=LIMITE restart=2 code=75

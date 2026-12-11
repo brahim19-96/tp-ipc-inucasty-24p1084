@@ -1,0 +1,4 @@
+2026-12-09T12:22:48+01:00 superviseur=15871 pid=15878 state=identifie action=LANCEMENT restart=0 code=-
+2026-12-09T12:22:48+01:00 superviseur=15871 pid=15878 state=S action=OBSERVATION restart=0 code=-
+2026-12-09T12:22:49+01:00 superviseur=15871 pid=15878 state=INT action=ARRET_SIGNAL restart=0 code=130
+2026-12-09T12:22:49+01:00 superviseur=15871 pid=15878 state=termine action=NETTOYAGE restart=0 code=130
